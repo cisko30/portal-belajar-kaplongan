@@ -368,7 +368,7 @@ const level=()=>Math.floor(Math.sqrt(xp()/50))+1;
 const ava=()=>rd('pb.game.ava')||'🦊';
 function home(){
   app.innerHTML=`<div class="top"><div><h1 class="f" style="margin:0">🎮 Arena Game Quiz</h1><div>Halo <b>${esc(nama)}</b>${kelas?' · Kelas '+esc(kelas):''} — ayo main sambil belajar!</div></div>
-  <button class="btn ghost" onclick="history.length>1?history.back():location.href='/dashboard-murid.html'">← Kembali</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" style="text-decoration:none" href="/portal-belajar.html">🏠 Home</a><button type="button" class="btn ghost" onclick="location.href=isStaffSession()?'/dashboard-guru.html':'/dashboard-murid.html'">← Dashboard</button></div></div>
   <div class="card" style="margin:18px 0"><div class="lvl"><span class="float" style="font-size:52px">${ava()}</span><div style="flex:1"><b class="f" style="font-size:20px">Level ${level()}</b> · ${xp()} XP<div class="bar" style="margin-top:6px"><div style="width:${Math.min(100,(xp()-50*(level()-1)**2)/(50*level()**2-50*(level()-1)**2)*100)}%"></div></div></div>
   <button class="btn ghost" onclick="MUTE=!MUTE;localStorage.setItem('pb.game.mute',MUTE?1:0);home()">${MUTE?'🔇':'🔊'}</button></div>
   <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${AVAS.map(a=>`<span class="ava ${a===ava()?'on':''}" onclick="localStorage.setItem('pb.game.ava',JSON.stringify('${a}'));beep(880);home()">${a}</span>`).join('')}</div></div>
@@ -875,7 +875,7 @@ async function manage(){
   }catch(_){return app.innerHTML='<h2>Gagal memuat katalog. Silakan muat ulang.</h2>'}
   const KLS=['Semua','VIII-A','VIII-B','VIII-C','VIII-D','X-1','X-2','X-3','X-4','XI-2','XI-4','XII-2','XII-4'];
   const games=(cat.quiz||[]).map((q,i)=>({q,i}));
-  app.innerHTML=`<div class="top"><h1 class="f" style="margin:0">🛠️ Kelola Game</h1><div style="display:flex;gap:8px"><a class="btn ghost" style="text-decoration:none" href="/game-quiz.html">▶ Coba main</a><a class="btn ghost" style="text-decoration:none" href="/dashboard-guru.html">← Dashboard</a></div></div>
+  app.innerHTML=`<div class="top"><h1 class="f" style="margin:0">🛠️ Kelola Game</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" style="text-decoration:none" href="/portal-belajar.html">🏠 Home</a><a class="btn ghost" style="text-decoration:none" href="/game-quiz.html">▶ Coba main</a><a class="btn ghost" style="text-decoration:none" href="/dashboard-guru.html">← Dashboard</a></div></div>
   <p>Admin dan guru bisa menambah paket soal game. Semua paket di sini langsung muncul di Arena Game siswa sesuai kelasnya.</p>
   <div class="card" style="margin-bottom:16px;border-color:#ffcb05"><h3 class="f" style="margin-top:0">✨ Buat soal otomatis dengan AI</h3>
    <textarea class="ta" id="aiT" style="min-height:90px;font-family:Nunito" placeholder="Tulis topik atau tempel ringkasan materi, mis. 'Berpikir komputasional: dekomposisi, pengenalan pola, abstraksi, algoritma'"></textarea>
