@@ -26,13 +26,13 @@
 
     /* Area Canvas Game */
     #game-area {
-      flex: 1.4;
+      flex: 1.35;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       position: relative;
-      padding: 16px 20px 20px;
+      padding: 14px 18px 18px;
       background: radial-gradient(circle, #fbf6e6 0%, #efe2be 100%);
       border-right: 3px solid #d5c7a3;
       min-width: 0;
@@ -50,16 +50,16 @@
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 22px;
       color: #0284c7;
       text-shadow: 1px 1px 0 #fff;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     .back-btn,
@@ -67,7 +67,7 @@
       background: #fff;
       border: 2px solid #95a5a6;
       border-radius: 8px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-weight: 700;
       font-size: 13px;
       color: #1e293b;
@@ -105,16 +105,21 @@
       background: #fff;
       border: 2px solid #95a5a6;
       border-radius: 6px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    #level-label {
-      margin: 0 4px;
-      font-weight: 800;
-      font-size: 14px;
+    #level-select {
+      border: 2px solid #95a5a6;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-weight: 700;
+      font-size: 13px;
+      background: #fff;
       color: #0f172a;
+      cursor: pointer;
+      max-width: 220px;
     }
 
     .canvas-wrap {
@@ -123,7 +128,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 0;
+      padding: 6px 0;
     }
 
     canvas {
@@ -137,7 +142,7 @@
       color: #fff;
       padding: 10px 18px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       text-align: center;
       max-width: 96%;
@@ -146,39 +151,68 @@
     /* Panel Kontrol Pemrograman */
     #control-panel {
       flex: 1;
-      max-width: 440px;
+      max-width: 455px;
       background: #e5dec9;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      overflow-y: auto;
     }
 
     .panel-box {
       background: #b8b8b8;
       border: 3px solid #7f8c8d;
       border-radius: 8px;
-      padding: 10px;
+      padding: 8px 10px;
       cursor: pointer;
+    }
+
+    .panel-box.active-box {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
     }
 
     .panel-title {
       font-weight: bold;
-      font-size: 14px;
-      margin-bottom: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: #222;
+      gap: 6px;
+      color: #1e293b;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-clear {
+      border: 1px solid #64748b;
+      background: rgba(255, 255, 255, 0.72);
+      color: #334155;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-clear:hover {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .badge {
       background: #95a5a6;
       border: 2px solid #444;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 4px;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .badge.active-target {
@@ -193,22 +227,28 @@
     }
 
     .slot {
-      height: 52px;
+      position: relative;
+      height: 46px;
       background: #9e9e9e;
       border: 2px dashed #666;
       border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: bold;
       cursor: pointer;
-      transition: 0.15s;
+      transition: transform 0.12s, background 0.12s, border-color 0.12s;
     }
 
     .slot.filled {
       background: #ecf0f1;
       border: 2px solid #34495e;
+      cursor: grab;
+    }
+
+    .slot.filled:active {
+      cursor: grabbing;
     }
 
     .slot.running {
@@ -217,15 +257,56 @@
       transform: scale(1.05);
     }
 
+    .slot.moving {
+      background: #bae6fd;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.35);
+      transform: scale(1.04);
+    }
+
+    .slot.dragging {
+      opacity: 0.45;
+    }
+
+    .slot.drop-over {
+      border-color: #4f46e5;
+      background: #e0e7ff;
+      transform: scale(1.03);
+    }
+
+    .slot-del {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .slot-del:hover {
+      background: #b91c1c;
+    }
+
     /* Tombol Perintah */
     #command-palette {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
     .cmd-btn {
-      padding: 10px 6px;
+      padding: 8px 4px;
       font-size: 14px;
       font-weight: bold;
       border: 2px solid #34495e;
@@ -235,7 +316,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
     }
 
     .cmd-btn:hover {
@@ -243,23 +324,23 @@
     }
 
     .cmd-btn span {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #555;
     }
 
     .hint-text {
-      font-size: 12px;
-      color: #475569;
-      background: rgba(255, 255, 255, 0.55);
+      font-size: 11.5px;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.62);
       border-radius: 8px;
-      padding: 7px 10px;
-      line-height: 1.45;
+      padding: 6px 9px;
+      line-height: 1.4;
     }
 
     /* Tombol Eksekusi */
     #action-buttons {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-top: auto;
     }
 
@@ -269,8 +350,8 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 14px;
-      font-size: 16px;
+      padding: 12px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -285,7 +366,7 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 14px;
+      padding: 12px;
       font-size: 14px;
       font-weight: bold;
       cursor: pointer;
@@ -303,7 +384,7 @@
       #game-area {
         border-right: none;
         border-bottom: 3px solid #d5c7a3;
-        min-height: 410px;
+        min-height: 390px;
       }
       #control-panel {
         max-width: none;
@@ -323,7 +404,7 @@
       </div>
       <div id="level-controls">
         <button type="button" onclick="prevLevel()" title="Level Sebelumnya">◀</button>
-        <span id="level-label">Level 1</span>
+        <select id="level-select" aria-label="Pilih Level" onchange="initLevel(+this.value)"></select>
         <button type="button" onclick="nextLevel()" title="Level Berikutnya">▶</button>
         <button type="button" id="speedBtn" class="tool-btn" onclick="toggleSpeed()" title="Kecepatan robot">⚡ 1x</button>
         <button type="button" id="muteBtn" class="tool-btn" onclick="toggleMute()" title="Suara">🔊</button>
@@ -331,7 +412,7 @@
     </div>
 
     <div class="canvas-wrap">
-      <canvas id="isoCanvas" width="600" height="440"></canvas>
+      <canvas id="isoCanvas" width="600" height="460"></canvas>
     </div>
 
     <div id="status-banner">Susun perintah di panel kanan, lalu tekan JALANKAN!</div>
@@ -349,30 +430,50 @@
         <button type="button" class="cmd-btn" onclick="addCommand('RIGHT')">↻<span>Kanan</span></button>
         <button type="button" class="cmd-btn" onclick="addCommand('JUMP')">⤴<span>Lompat</span></button>
         <button type="button" class="cmd-btn" onclick="addCommand('LIGHT')">💡<span>Lampu</span></button>
-        <button type="button" class="cmd-btn" onclick="addCommand('P1')">P1<span>Panggil PROC1</span></button>
+        <button type="button" class="cmd-btn" onclick="addCommand('P1')">P1<span>PROC1</span></button>
+        <button type="button" class="cmd-btn" onclick="addCommand('P2')">P2<span>PROC2</span></button>
+        <button type="button" class="cmd-btn" onclick="undoLastCommand()" title="Hapus perintah terakhir di panel aktif">↶<span>Urungkan</span></button>
       </div>
     </div>
 
     <!-- MAIN -->
-    <div class="panel-box" onclick="selectTarget('MAIN')">
+    <div class="panel-box active-box" id="box-MAIN" onclick="selectTarget('MAIN')">
       <div class="panel-title">
-        <span>MAIN (Utama)</span>
-        <span id="badge-MAIN" class="badge active-target">Aktif</span>
+        <span>MAIN (Utama) · <span id="cnt-MAIN">0/12</span></span>
+        <div class="panel-actions">
+          <button type="button" class="mini-clear" onclick="event.stopPropagation();clearTarget('MAIN')" title="Kosongkan MAIN">Kosongkan</button>
+          <span id="badge-MAIN" class="badge active-target">Aktif</span>
+        </div>
       </div>
       <div class="slots-grid" id="slots-MAIN"></div>
     </div>
 
     <!-- PROC1 -->
-    <div class="panel-box" onclick="selectTarget('PROC1')">
+    <div class="panel-box" id="box-PROC1" onclick="selectTarget('PROC1')">
       <div class="panel-title">
-        <span>PROC1 (Prosedur)</span>
-        <span id="badge-PROC1" class="badge">Klik untuk pilih</span>
+        <span>PROC1 (Prosedur 1) · <span id="cnt-PROC1">0/8</span></span>
+        <div class="panel-actions">
+          <button type="button" class="mini-clear" onclick="event.stopPropagation();clearTarget('PROC1')" title="Kosongkan PROC1">Kosongkan</button>
+          <span id="badge-PROC1" class="badge">Pilih</span>
+        </div>
       </div>
       <div class="slots-grid" id="slots-PROC1"></div>
     </div>
 
+    <!-- PROC2 -->
+    <div class="panel-box" id="box-PROC2" onclick="selectTarget('PROC2')">
+      <div class="panel-title">
+        <span>PROC2 (Prosedur 2) · <span id="cnt-PROC2">0/8</span></span>
+        <div class="panel-actions">
+          <button type="button" class="mini-clear" onclick="event.stopPropagation();clearTarget('PROC2')" title="Kosongkan PROC2">Kosongkan</button>
+          <span id="badge-PROC2" class="badge">Pilih</span>
+        </div>
+      </div>
+      <div class="slots-grid" id="slots-PROC2"></div>
+    </div>
+
     <div class="hint-text" id="levelHint">
-      💡 Klik kotak perintah untuk mengisi <b>MAIN</b> atau <b>PROC1</b>. Klik ikon di slot untuk menghapusnya.
+      💡 Seret blok (drag) atau ketuk blok lalu ketuk slot tujuan untuk memindahkannya. Klik × di pojok blok untuk menghapus.
     </div>
 
     <!-- Tombol Run & Reset -->
@@ -411,6 +512,178 @@
       } catch (_) {}
     }
 
+    // 12 Level Progresif (Sekuens, Lompat, PROC1, PROC2, & Prosedur Bersarang)
+    const LEVELS = [
+      {
+        name: "Level 1 - Tangga Dasar",
+        hint: "💡 Nyalakan semua petak biru! Pakai Lompat (⤴) untuk naik/turun 1 anak tangga, Maju (⬆) jika tingginya sama.",
+        start: { x: 0, y: 2, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:3,t:true},  {h:2,t:true}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 2 - Gunakan PROC1",
+        hint: "💡 Pola langkah yang berulang cukup disusun di PROC1, lalu panggil berulang kali memakai tombol P1 di MAIN!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 3 - Empat Sudut",
+        hint: "💡 Keempat sudut memiliki jarak 3 langkah yang sama. Susun pola di PROC1, lalu panggil P1 + Belok Kanan di MAIN!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:true}],
+          [{h:1,t:false}, {h:2,t:false}, {h:2,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:false}, {h:2,t:false}, {h:1,t:false}],
+          [{h:1,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:true}],
+        ]
+      },
+      {
+        name: "Level 4 - Tangga Kembar",
+        hint: "💡 Naik tangga di baris atas lalu turun tangga di baris bawah memakai prosedur PROC1 yang sama!",
+        start: { x: 0, y: 1, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:3,t:false}],
+          [{h:1,t:false}, {h:1,t:true},  {h:2,t:true},  {h:3,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 5 - Menara Mahkota",
+        hint: "💡 Taklukkan 4 pilar luar dengan 4x panggilan P1, lalu lompat naik ke puncak mahkota di tengah grid!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
+          [{h:2,t:true},  {h:3,t:true},  {h:2,t:true}],
+          [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 6 - Zigzag PROC1 & PROC2",
+        hint: "💡 Pakai 2 prosedur berbeda! Taruh belok kanan di PROC1 (P1) dan belok kiri di PROC2 (P2) untuk melewati lorong zigzag.",
+        start: { x: 0, y: 4, dir: 0 },
+        grid: [
+          [{h:2,t:false}, {h:2,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:true}],
+          [{h:2,t:false}, {h:2,t:false}, {h:1,t:false}, {h:2,t:false}, {h:2,t:false}],
+          [{h:1,t:true},  {h:1,t:false}, {h:1,t:true},  {h:2,t:false}, {h:2,t:false}],
+          [{h:1,t:false}, {h:2,t:false}, {h:2,t:false}, {h:2,t:false}, {h:2,t:false}],
+          [{h:1,t:false}, {h:2,t:false}, {h:2,t:false}, {h:2,t:false}, {h:2,t:false}],
+        ]
+      },
+      {
+        name: "Level 7 - Jembatan Ganda",
+        hint: "💡 Gabungkan prosedur bersarang! Isi PROC2 dengan langkah menyeberangi 1 jembatan, lalu panggil 2x P2 di dalam PROC1!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 8 - Benteng 8 Lampu",
+        hint: "💡 Kelilingi keempat sisi benteng! Taruh pola naik-turun tangga di PROC1, panggil P1 + maju + belok kanan di PROC2, lalu ulangi P2 4 kali!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:3,t:false}],
+          [{h:1,t:true},  {h:2,t:false}, {h:2,t:false}, {h:2,t:true}],
+          [{h:2,t:true},  {h:2,t:false}, {h:2,t:false}, {h:1,t:true}],
+          [{h:3,t:false}, {h:3,t:true},  {h:2,t:true},  {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 9 - Labirin Ular S",
+        hint: "💡 Pakai PROC1 untuk pola (Maju 2x + Lampu) dan PROC2 untuk menyelesaikan 1 belokan U penuh!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:true}],
+          [{h:3,t:false}, {h:3,t:false}, {h:3,t:false}, {h:3,t:false}, {h:1,t:false}],
+          [{h:1,t:true},  {h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:true}],
+          [{h:1,t:false}, {h:3,t:false}, {h:3,t:false}, {h:3,t:false}, {h:3,t:false}],
+          [{h:1,t:true},  {h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:true}],
+        ]
+      },
+      {
+        name: "Level 10 - Piramida Spiral",
+        hint: "💡 Setiap sisi piramida naik 1 tingkat di ujung! Susun 1 sisi + belok kanan di PROC1, panggil 3x lalu masuk ke puncak tengah!",
+        start: { x: 0, y: 3, dir: 0 },
+        grid: [
+          [{h:2,t:true},  {h:2,t:false}, {h:2,t:false}, {h:3,t:true}],
+          [{h:1,t:false}, {h:4,t:false}, {h:4,t:false}, {h:3,t:false}],
+          [{h:1,t:false}, {h:4,t:false}, {h:4,t:true},  {h:3,t:false}],
+          [{h:1,t:false}, {h:2,t:false}, {h:4,t:false}, {h:4,t:true}],
+        ]
+      },
+      {
+        name: "Level 11 - Puncak Salib",
+        hint: "💡 Gunakan PROC1 untuk mendaki puncak, dan PROC2 sebagai rutin 'Turun-Nyalakan-Balik-Naik' untuk mengunjungi setiap sayap!",
+        start: { x: 0, y: 2, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:2,t:true},  {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:2,t:true},  {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        name: "Level 12 - Grand Master 17 Lampu",
+        hint: "💡 Tantangan akhir! Dekomposisi 2 lapis: PROC2 (Lompat-Lampu-Lompat-Lampu) → PROC1 (P2-P2-Kanan) → MAIN (4x P1 + masuk ke permata tengah)!",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:true},  {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:true}],
+          [{h:2,t:true},  {h:2,t:true},  {h:1,t:false}, {h:1,t:false}, {h:2,t:true}],
+          [{h:3,t:true},  {h:1,t:false}, {h:3,t:false}, {h:1,t:false}, {h:3,t:true}],
+          [{h:2,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:2,t:true}],
+          [{h:1,t:true},  {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:true}],
+        ]
+      }
+    ];
+
+    const CMD_ICONS = {
+      FORWARD: '⬆',
+      LEFT: '↺',
+      RIGHT: '↻',
+      JUMP: '⤴',
+      LIGHT: '💡',
+      P1: 'P1',
+      P2: 'P2'
+    };
+
+    const MAX_SLOTS = { MAIN: 12, PROC1: 8, PROC2: 8 };
+    const ALL_TARGETS = ['MAIN', 'PROC1', 'PROC2'];
+
+    let currentLevelIdx = 0;
+    let gridState = [];
+    let robot = { x: 0, y: 0, dir: 1 };
+    const buffers = { MAIN: [], PROC1: [], PROC2: [] };
+    let activeTarget = 'MAIN';
+    let movingSlot = null;
+    let dragPayload = null;
+    let isRunning = false;
+    let runTimer = null;
+
+    function refreshLevelSelect() {
+      const sel = document.getElementById('level-select');
+      if (!sel) return;
+      const cleared = rd('pb.lightbot.cleared') || [];
+      sel.innerHTML = LEVELS.map((lvl, i) =>
+        `<option value="${i}">${cleared.includes(i) ? '✓ ' : ''}${lvl.name}</option>`
+      ).join('');
+      sel.value = String(currentLevelIdx);
+    }
+
     function updateHudPills() {
       const xpVal = +(rd('pb.game.xp') || 0);
       const done = rd('pb.lightbot.cleared') || [];
@@ -435,85 +708,6 @@
       updateHudPills();
     }
 
-    // Konfigurasi Level (Berpikir Komputasional: Sekuens, Lompat Ketinggian, & Prosedur PROC1)
-    const LEVELS = [
-      {
-        name: "Level 1 - Tangga Dasar",
-        hint: "💡 Nyalakan seluruh petak biru! Gunakan Lompat (⤴) untuk naik/turun 1 anak tangga, Maju (⬆) untuk ketinggian sama.",
-        start: { x: 0, y: 2, dir: 1 },
-        grid: [
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:3,t:true},  {h:2,t:true}],
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-        ]
-      },
-      {
-        name: "Level 2 - Gunakan PROC1",
-        hint: "💡 Pola jalan yang berulang bisa ditaruh di PROC1, lalu panggil berulang kali memakai tombol P1 di MAIN!",
-        start: { x: 0, y: 0, dir: 1 },
-        grid: [
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}],
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}],
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-        ]
-      },
-      {
-        name: "Level 3 - Empat Sudut",
-        hint: "💡 Keempat sudut memiliki jarak 3 langkah yang sama. Susun pola berjalan + menyalakan lampu di PROC1, lalu panggil P1 + Belok Kanan di MAIN!",
-        start: { x: 0, y: 0, dir: 1 },
-        grid: [
-          [{h:1,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:true}],
-          [{h:1,t:false}, {h:2,t:false}, {h:2,t:false}, {h:1,t:false}],
-          [{h:1,t:false}, {h:2,t:false}, {h:2,t:false}, {h:1,t:false}],
-          [{h:1,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:true}],
-        ]
-      },
-      {
-        name: "Level 4 - Tangga Kembar",
-        hint: "💡 Naik tangga di baris atas lalu turun tangga di baris bawah memakai prosedur PROC1 yang sama!",
-        start: { x: 0, y: 1, dir: 1 },
-        grid: [
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:3,t:false}],
-          [{h:1,t:false}, {h:1,t:true},  {h:2,t:true},  {h:3,t:false}],
-          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
-        ]
-      },
-      {
-        name: "Level 5 - Menara Mahkota",
-        hint: "💡 Taklukkan 4 pilar luar dengan 4x panggilan P1, lalu lompat naik ke menara mahkota di tengah grid!",
-        start: { x: 0, y: 0, dir: 1 },
-        grid: [
-          [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
-          [{h:2,t:true},  {h:3,t:true},  {h:2,t:true}],
-          [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
-        ]
-      }
-    ];
-
-    const CMD_ICONS = {
-      FORWARD: '⬆',
-      LEFT: '↺',
-      RIGHT: '↻',
-      JUMP: '⤴',
-      LIGHT: '💡',
-      P1: 'P1'
-    };
-
-    let currentLevelIdx = 0;
-    let gridState = [];
-    let robot = { x: 0, y: 0, dir: 1 };
-    let mainCommands = [];
-    let proc1Commands = [];
-    let activeTarget = 'MAIN';
-    let isRunning = false;
-    let runTimer = null;
-
-    const MAX_MAIN_SLOTS = 8;
-    const MAX_PROC_SLOTS = 4;
-
     async function recordLightbotWin(lvlIdx, stepCount) {
       const cleared = Array.isArray(rd('pb.lightbot.cleared')) ? rd('pb.lightbot.cleared') : [];
       const firstClear = !cleared.includes(lvlIdx);
@@ -528,17 +722,17 @@
       localStorage.setItem('pb.game.xp', String(curXp + gainXp));
       localStorage.setItem('pb.game.answered', String(curAns + 1));
       localStorage.setItem('pb.game.correct', String(curCor + 1));
-      localStorage.setItem('pb.game.diff.lightbot', String(Math.min(10, Math.max(1, cleared.length * 2))));
+      localStorage.setItem('pb.game.diff.lightbot', String(Math.min(10, Math.max(1, Math.ceil((cleared.length / LEVELS.length) * 10)))));
 
-      const skor = Math.max(20, 120 - stepCount * 2 + lvlIdx * 20);
+      const skor = Math.max(20, 140 - stepCount * 2 + lvlIdx * 15);
       const scores = Array.isArray(rd('pb.game.scores')) ? rd('pb.game.scores') : [];
       scores.push({ mode: '🤖 Lightbot Isometric', skor, quiz: LEVELS[lvlIdx].name, ts: Date.now() });
       scores.sort((a, b) => (b.skor || 0) - (a.skor || 0));
       localStorage.setItem('pb.game.scores', JSON.stringify(scores.slice(0, 20)));
 
+      refreshLevelSelect();
       updateHudPills();
 
-      // Sinkronkan progres ke Progres Siswa / Leaderboard guru
       try {
         if (window.colabDb && window.colabDb.whenReady) await window.colabDb.whenReady();
         const diff = {};
@@ -574,25 +768,26 @@
 
     function initLevel(idx) {
       stopExecution();
-      currentLevelIdx = idx;
+      currentLevelIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
       const lvl = LEVELS[currentLevelIdx];
-      const cleared = rd('pb.lightbot.cleared') || [];
-      document.getElementById('level-label').innerText = `${lvl.name}${cleared.includes(idx) ? ' ✓' : ''}`;
+      refreshLevelSelect();
       const hintEl = document.getElementById('levelHint');
-      if (hintEl) hintEl.textContent = lvl.hint || '💡 Klik kotak perintah untuk mengisi MAIN atau PROC1.';
+      if (hintEl) hintEl.textContent = lvl.hint || '💡 Klik kotak perintah untuk mengisi MAIN, PROC1, atau PROC2.';
 
       gridState = lvl.grid.map(row =>
         row.map(cell => ({ h: cell.h, isTarget: cell.t, lit: false }))
       );
 
       robot = { ...lvl.start };
-      mainCommands = [];
-      proc1Commands = [];
+      buffers.MAIN = [];
+      buffers.PROC1 = [];
+      buffers.PROC2 = [];
+      movingSlot = null;
       selectTarget('MAIN');
       renderSlots();
       drawScene();
       updateHudPills();
-      setStatus("Susun perintah, klik ikon di slot untuk menghapus perintah.");
+      setStatus("Susun perintah, seret (drag) atau ketuk blok untuk memindahkan posisi.");
     }
 
     function resetRobotOnly() {
@@ -609,79 +804,205 @@
     }
 
     function prevLevel() {
-      const next = (currentLevelIdx - 1 + LEVELS.length) % LEVELS.length;
-      initLevel(next);
+      initLevel(currentLevelIdx - 1);
     }
 
     function nextLevel() {
-      const next = (currentLevelIdx + 1) % LEVELS.length;
-      initLevel(next);
+      initLevel(currentLevelIdx + 1);
     }
 
     function selectTarget(target) {
-      if (isRunning) return;
+      if (isRunning || !ALL_TARGETS.includes(target)) return;
       activeTarget = target;
-      document.getElementById('badge-MAIN').className = target === 'MAIN' ? 'badge active-target' : 'badge';
-      document.getElementById('badge-MAIN').innerText = target === 'MAIN' ? 'Aktif' : 'Pilih';
-      document.getElementById('badge-PROC1').className = target === 'PROC1' ? 'badge active-target' : 'badge';
-      document.getElementById('badge-PROC1').innerText = target === 'PROC1' ? 'Aktif' : 'Pilih';
+      ALL_TARGETS.forEach((t) => {
+        const badge = document.getElementById('badge-' + t);
+        const box = document.getElementById('box-' + t);
+        const on = t === target;
+        if (badge) {
+          badge.className = on ? 'badge active-target' : 'badge';
+          badge.innerText = on ? 'Aktif' : 'Pilih';
+        }
+        if (box) box.classList.toggle('active-box', on);
+      });
     }
 
     function addCommand(cmd) {
       if (isRunning) return;
-      if (activeTarget === 'MAIN' && mainCommands.length < MAX_MAIN_SLOTS) {
-        mainCommands.push(cmd);
-        beep(540, 0.05);
-      } else if (activeTarget === 'PROC1' && proc1Commands.length < MAX_PROC_SLOTS) {
-        proc1Commands.push(cmd);
-        beep(640, 0.05);
+      movingSlot = null;
+      const arr = buffers[activeTarget];
+      if (arr && arr.length < MAX_SLOTS[activeTarget]) {
+        arr.push(cmd);
+        beep(activeTarget === 'MAIN' ? 540 : (activeTarget === 'PROC1' ? 640 : 720), 0.05);
+      } else {
+        setStatus(`Slot ${activeTarget} sudah penuh (${MAX_SLOTS[activeTarget]}). Pilih panel lain atau hapus/pindah blok.`);
       }
       renderSlots();
     }
 
     function removeCommand(target, index) {
       if (isRunning) return;
-      if (target === 'MAIN') mainCommands.splice(index, 1);
-      if (target === 'PROC1') proc1Commands.splice(index, 1);
+      const arr = buffers[target];
+      if (!arr || index < 0 || index >= arr.length) return;
+      arr.splice(index, 1);
+      movingSlot = null;
       beep(380, 0.05);
       renderSlots();
     }
 
+    function undoLastCommand() {
+      if (isRunning) return;
+      const arr = buffers[activeTarget];
+      if (arr && arr.length) {
+        arr.pop();
+        movingSlot = null;
+        beep(380, 0.05);
+        renderSlots();
+      }
+    }
+
+    function clearTarget(target) {
+      if (isRunning || !buffers[target]) return;
+      buffers[target] = [];
+      movingSlot = null;
+      beep(320, 0.06);
+      renderSlots();
+    }
+
+    function moveCommand(fromTarget, fromIdx, toTarget, toIdx) {
+      if (isRunning) return false;
+      const src = buffers[fromTarget];
+      const dst = buffers[toTarget];
+      if (!src || !dst || fromIdx < 0 || fromIdx >= src.length) return false;
+
+      if (fromTarget === toTarget) {
+        const targetPos = Math.min(toIdx, src.length - 1);
+        if (fromIdx === targetPos) return true;
+        const [item] = src.splice(fromIdx, 1);
+        src.splice(targetPos, 0, item);
+      } else if (dst.length < MAX_SLOTS[toTarget]) {
+        const [item] = src.splice(fromIdx, 1);
+        const insertAt = Math.min(toIdx, dst.length);
+        dst.splice(insertAt, 0, item);
+      } else if (toIdx < dst.length) {
+        // Jika panel tujuan penuh dan target terisi, tukar isi kedua slot
+        const tmp = dst[toIdx];
+        dst[toIdx] = src[fromIdx];
+        src[fromIdx] = tmp;
+      } else {
+        setStatus(`Panel ${toTarget} penuh — tidak bisa menambah blok baru.`);
+        return false;
+      }
+
+      movingSlot = null;
+      beep(600, 0.05);
+      renderSlots();
+      setStatus(`Blok dipindahkan ke ${toTarget} slot #${Math.min(toIdx + 1, buffers[toTarget].length)}.`);
+      return true;
+    }
+
     function renderSlots(highlight = null) {
-      const mainContainer = document.getElementById('slots-MAIN');
-      const procContainer = document.getElementById('slots-PROC1');
-      mainContainer.innerHTML = '';
-      procContainer.innerHTML = '';
+      ALL_TARGETS.forEach((target) => {
+        const container = document.getElementById('slots-' + target);
+        const cntEl = document.getElementById('cnt-' + target);
+        if (!container) return;
+        const arr = buffers[target];
+        const max = MAX_SLOTS[target];
+        if (cntEl) cntEl.textContent = `${arr.length}/${max}`;
+        container.innerHTML = '';
 
-      for (let i = 0; i < MAX_MAIN_SLOTS; i++) {
-        const div = document.createElement('div');
-        const cmd = mainCommands[i];
-        div.className = 'slot' + (cmd ? ' filled' : '');
-        if (highlight && highlight.target === 'MAIN' && highlight.index === i) {
-          div.classList.add('running');
-        }
-        div.innerText = cmd ? CMD_ICONS[cmd] : '';
-        div.onclick = (e) => { e.stopPropagation(); if (cmd) removeCommand('MAIN', i); else selectTarget('MAIN'); };
-        mainContainer.appendChild(div);
-      }
+        for (let i = 0; i < max; i++) {
+          const div = document.createElement('div');
+          const cmd = arr[i];
+          div.className = 'slot' + (cmd ? ' filled' : '');
+          if (highlight && highlight.target === target && highlight.index === i) {
+            div.classList.add('running');
+          }
+          if (movingSlot && movingSlot.target === target && movingSlot.index === i) {
+            div.classList.add('moving');
+          }
 
-      for (let i = 0; i < MAX_PROC_SLOTS; i++) {
-        const div = document.createElement('div');
-        const cmd = proc1Commands[i];
-        div.className = 'slot' + (cmd ? ' filled' : '');
-        if (highlight && highlight.target === 'PROC1' && highlight.index === i) {
-          div.classList.add('running');
+          if (cmd) {
+            const sym = document.createElement('span');
+            sym.innerText = CMD_ICONS[cmd];
+            div.appendChild(sym);
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'slot-del';
+            del.innerText = '×';
+            del.title = 'Hapus blok ini';
+            del.onclick = (e) => {
+              e.stopPropagation();
+              removeCommand(target, i);
+            };
+            div.appendChild(del);
+
+            div.draggable = !isRunning;
+            div.ondragstart = (e) => {
+              if (isRunning) { e.preventDefault(); return; }
+              dragPayload = { target, index: i };
+              movingSlot = null;
+              div.classList.add('dragging');
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                try { e.dataTransfer.setData('text/plain', target + ':' + i); } catch (_) {}
+              }
+            };
+            div.ondragend = () => {
+              dragPayload = null;
+              div.classList.remove('dragging');
+              document.querySelectorAll('.slot.drop-over').forEach((s) => s.classList.remove('drop-over'));
+            };
+          }
+
+          div.ondragover = (e) => {
+            if (!dragPayload || isRunning) return;
+            e.preventDefault();
+            div.classList.add('drop-over');
+          };
+          div.ondragleave = () => div.classList.remove('drop-over');
+          div.ondrop = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            div.classList.remove('drop-over');
+            if (!dragPayload) return;
+            const src = dragPayload;
+            dragPayload = null;
+            moveCommand(src.target, src.index, target, i);
+          };
+
+          div.onclick = (e) => {
+            e.stopPropagation();
+            if (isRunning) return;
+            if (movingSlot) {
+              if (movingSlot.target === target && movingSlot.index === i) {
+                movingSlot = null;
+                renderSlots();
+                setStatus('Pemindahan blok dibatalkan.');
+              } else {
+                moveCommand(movingSlot.target, movingSlot.index, target, i);
+              }
+              return;
+            }
+            if (cmd) {
+              movingSlot = { target, index: i };
+              selectTarget(target);
+              renderSlots();
+              setStatus(`📌 Blok ${CMD_ICONS[cmd]} dipilih — ketuk slot tujuan untuk memindah, atau × untuk hapus.`);
+            } else {
+              selectTarget(target);
+            }
+          };
+
+          container.appendChild(div);
         }
-        div.innerText = cmd ? CMD_ICONS[cmd] : '';
-        div.onclick = (e) => { e.stopPropagation(); if (cmd) removeCommand('PROC1', i); else selectTarget('PROC1'); };
-        procContainer.appendChild(div);
-      }
+      });
     }
 
     function buildExecutionQueue() {
       const queue = [];
-      const MAX_STEPS = 60;
-      const MAX_CALLS = 64;
+      const MAX_STEPS = 120;
+      const MAX_CALLS = 160;
       let calls = 0;
 
       function expand(cmds, sourceName) {
@@ -690,19 +1011,22 @@
           if (queue.length >= MAX_STEPS) return;
           const cmd = cmds[i];
           if (cmd === 'P1') {
-            expand(proc1Commands, 'PROC1');
+            expand(buffers.PROC1, 'PROC1');
+          } else if (cmd === 'P2') {
+            expand(buffers.PROC2, 'PROC2');
           } else {
             queue.push({ cmd, target: sourceName, index: i });
           }
         }
       }
 
-      expand(mainCommands, 'MAIN');
+      expand(buffers.MAIN, 'MAIN');
       return queue;
     }
 
     function runProgram() {
       if (isRunning) return;
+      movingSlot = null;
       resetRobotOnly();
       const queue = buildExecutionQueue();
       if (queue.length === 0) {
@@ -740,7 +1064,7 @@
         }
 
         step++;
-      }, fastMode ? 220 : 420);
+      }, fastMode ? 210 : 400);
     }
 
     function stopExecution() {
@@ -812,7 +1136,7 @@
       }
       if (!silent) {
         if (allLit) setStatus("🎉 Selamat! Semua lampu berhasil dinyalakan!");
-        else setStatus("❌ Belum semua petak biru menyala. Coba atur ulang perintahnya!");
+        else setStatus("❌ Belum semua petak biru menyala. Coba atur ulang atau geser perintahnya!");
       }
       return allLit;
     }
@@ -822,16 +1146,18 @@
     }
 
     // --- RENDERING ISOMETRIK ---
-    const TILE_W = 84;
-    const TILE_H = 42;
-    const BLOCK_H = 22;
+    const TILE_W = 80;
+    const TILE_H = 40;
+    const BLOCK_H = 20;
 
     function getOrigins() {
       const rows = gridState.length || 4;
       const cols = (gridState[0] && gridState[0].length) || 4;
+      let maxH = 1;
+      for (const r of gridState) for (const c of r) if (c.h > maxH) maxH = c.h;
       return {
         ox: canvas.width / 2 - ((cols - rows) * (TILE_W / 4)),
-        oy: Math.max(125, canvas.height / 2 - ((rows + cols) * (TILE_H / 4)) + 20)
+        oy: Math.max(118 + maxH * 8, canvas.height / 2 - ((rows + cols) * (TILE_H / 4)) + maxH * 9)
       };
     }
 
@@ -897,12 +1223,12 @@
       const cy = pos.y + TILE_H / 2 - 12;
 
       ctx.beginPath();
-      ctx.ellipse(cx, pos.y + TILE_H / 2, 14, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, pos.y + TILE_H / 2, 13, 6.5, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
       ctx.fillStyle = '#94a3b8';
       ctx.fill();
       ctx.strokeStyle = '#1e293b';
@@ -910,26 +1236,26 @@
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(cx, cy - 16, 13, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 15, 12, 0, Math.PI * 2);
       ctx.fillStyle = '#e2e8f0';
       ctx.fill();
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 29);
-      ctx.lineTo(cx, cy - 37);
+      ctx.moveTo(cx, cy - 27);
+      ctx.lineTo(cx, cy - 35);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(cx, cy - 39, 3.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 37, 3.5, 0, Math.PI * 2);
       ctx.fillStyle = '#38bdf8';
       ctx.fill();
       ctx.stroke();
 
       const dirOffsets = [
-        { x: -5, y: -19 },
-        { x: 5,  y: -18 },
-        { x: -4, y: -13 },
-        { x: -7, y: -16 }
+        { x: -5, y: -18 },
+        { x: 5,  y: -17 },
+        { x: -4, y: -12 },
+        { x: -7, y: -15 }
       ];
       const eye = dirOffsets[robot.dir];
       ctx.beginPath();
@@ -952,8 +1278,20 @@
       }
     }
 
-    // Export helpers ringan untuk uji otomatis & akses konsol
-    window.__lightbot = { LEVELS, initLevel, addCommand, removeCommand, selectTarget, runProgram, buildExecutionQueue, checkWin };
+    window.__lightbot = {
+      LEVELS,
+      buffers,
+      initLevel,
+      addCommand,
+      removeCommand,
+      moveCommand,
+      undoLastCommand,
+      clearTarget,
+      selectTarget,
+      runProgram,
+      buildExecutionQueue,
+      checkWin
+    };
 
     initLevel(0);
   </script>
