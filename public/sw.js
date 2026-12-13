@@ -1,5 +1,5 @@
 /* Service Worker — Portal Belajar SMA NU Kaplongan */
-const CACHE_NAME = 'pb-kaplongan-v14';
+const CACHE_NAME = 'pb-kaplongan-v15';
 const NETWORK_TIMEOUT_MS = 4000;
 const SHELL_ASSETS = [
   '/',
@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   '/dashboard-murid.html',
   '/dashboard-guru.html',
   '/game-quiz.html',
+  '/game-lightbot.html',
   '/firebase-client.js',
   '/colab-client.js',
   '/migrate.js',
