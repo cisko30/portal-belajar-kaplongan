@@ -119,7 +119,38 @@
       background: #fff;
       color: #0f172a;
       cursor: pointer;
-      max-width: 220px;
+      max-width: 235px;
+    }
+
+    #grade-tabs {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .gtab {
+      border: 1.5px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.78);
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .gtab:hover {
+      background: #fff;
+      border-color: #38bdf8;
+    }
+
+    .gtab.on {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #fff;
     }
 
     .canvas-wrap {
@@ -411,6 +442,8 @@
       </div>
     </div>
 
+    <div id="grade-tabs" role="tablist" aria-label="Tingkatan Kelas"></div>
+
     <div class="canvas-wrap">
       <canvas id="isoCanvas" width="600" height="460"></canvas>
     </div>
@@ -512,11 +545,32 @@
       } catch (_) {}
     }
 
-    // 12 Level Progresif (Sekuens, Lompat, PROC1, PROC2, & Prosedur Bersarang)
+    // 16 Level Progresif Berdasarkan Tingkatan Kelas (Kelas 8, 10, 11, dan 12)
+    const GRADE_META = [
+      { id: 'ALL', label: 'Semua', icon: '🌐' },
+      { id: '8',   label: 'Kelas 8 · Dasar', icon: '🎓' },
+      { id: '10',  label: 'Kelas 10 · Menengah', icon: '💡' },
+      { id: '11',  label: 'Kelas 11 · Mahir', icon: '⚡' },
+      { id: '12',  label: 'Kelas 12 · Master', icon: '🏆' }
+    ];
+
     const LEVELS = [
+      // ── KELAS 8 (SMP): Dasar Gerakan, Lompat, & Pengenalan PROC1 ──
       {
-        name: "Level 1 - Tangga Dasar",
-        hint: "💡 Nyalakan semua petak biru! Pakai Lompat (⤴) untuk naik/turun 1 anak tangga, Maju (⬆) jika tingginya sama.",
+        grade: '8',
+        name: "VIII · 1 - Langkah & Lampu Dasar",
+        hint: "🎓 [Kelas 8] Nyalakan 2 petak biru: Maju (⬆) untuk jalan datar, Lompat (⤴) untuk naik balok, lalu Lampu (💡).",
+        start: { x: 0, y: 1, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:2,t:true}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        grade: '8',
+        name: "VIII · 2 - Tangga Dasar",
+        hint: "🎓 [Kelas 8] Gunakan Lompat (⤴) saat ketinggian berubah, dan Maju (⬆) saat ketinggian sama!",
         start: { x: 0, y: 2, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
@@ -526,8 +580,9 @@
         ]
       },
       {
-        name: "Level 2 - Gunakan PROC1",
-        hint: "💡 Pola langkah yang berulang cukup disusun di PROC1, lalu panggil berulang kali memakai tombol P1 di MAIN!",
+        grade: '8',
+        name: "VIII · 3 - Gunakan PROC1",
+        hint: "🎓 [Kelas 8] Pola langkah berulang ditaruh di PROC1, lalu panggil berulang kali memakai P1 di MAIN!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}],
@@ -537,8 +592,9 @@
         ]
       },
       {
-        name: "Level 3 - Empat Sudut",
-        hint: "💡 Keempat sudut memiliki jarak 3 langkah yang sama. Susun pola di PROC1, lalu panggil P1 + Belok Kanan di MAIN!",
+        grade: '8',
+        name: "VIII · 4 - Empat Sudut",
+        hint: "🎓 [Kelas 8] Susun pola berjalan 3 langkah + menyalakan lampu di PROC1, lalu panggil P1 + Belok Kanan di MAIN!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:true}],
@@ -547,9 +603,12 @@
           [{h:1,t:true},  {h:1,t:false}, {h:1,t:false}, {h:1,t:true}],
         ]
       },
+
+      // ── KELAS 10 (SMA): Pola Tangga & Dua Prosedur PROC1 + PROC2 ──
       {
-        name: "Level 4 - Tangga Kembar",
-        hint: "💡 Naik tangga di baris atas lalu turun tangga di baris bawah memakai prosedur PROC1 yang sama!",
+        grade: '10',
+        name: "X · 1 - Tangga Kembar",
+        hint: "💡 [Kelas 10] Naik tangga di baris atas lalu turun tangga di baris bawah memakai prosedur PROC1 yang sama!",
         start: { x: 0, y: 1, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
@@ -559,8 +618,9 @@
         ]
       },
       {
-        name: "Level 5 - Menara Mahkota",
-        hint: "💡 Taklukkan 4 pilar luar dengan 4x panggilan P1, lalu lompat naik ke puncak mahkota di tengah grid!",
+        grade: '10',
+        name: "X · 2 - Menara Mahkota",
+        hint: "💡 [Kelas 10] Taklukkan 4 pilar luar dengan 4x panggilan P1, lalu lompat naik ke puncak mahkota di tengah!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
@@ -569,8 +629,9 @@
         ]
       },
       {
-        name: "Level 6 - Zigzag PROC1 & PROC2",
-        hint: "💡 Pakai 2 prosedur berbeda! Taruh belok kanan di PROC1 (P1) dan belok kiri di PROC2 (P2) untuk melewati lorong zigzag.",
+        grade: '10',
+        name: "X · 3 - Zigzag PROC1 & PROC2",
+        hint: "💡 [Kelas 10] Gunakan PROC1 (belok kanan) dan PROC2 (belok kiri) secara bergantian untuk menembus lorong zigzag.",
         start: { x: 0, y: 4, dir: 0 },
         grid: [
           [{h:2,t:false}, {h:2,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:true}],
@@ -581,8 +642,9 @@
         ]
       },
       {
-        name: "Level 7 - Jembatan Ganda",
-        hint: "💡 Gabungkan prosedur bersarang! Isi PROC2 dengan langkah menyeberangi 1 jembatan, lalu panggil 2x P2 di dalam PROC1!",
+        grade: '10',
+        name: "X · 4 - Jembatan Ganda",
+        hint: "💡 [Kelas 10] Gabungkan prosedur bersarang! Isi PROC2 untuk menyeberangi 1 jembatan, lalu panggil 2x P2 di PROC1!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:2,t:true},  {h:1,t:false}, {h:2,t:true},  {h:1,t:false}],
@@ -591,9 +653,12 @@
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
         ]
       },
+
+      // ── KELAS 11 (SMA): Subrutin Bersarang, Spiral, & Labirin ──
       {
-        name: "Level 8 - Benteng 8 Lampu",
-        hint: "💡 Kelilingi keempat sisi benteng! Taruh pola naik-turun tangga di PROC1, panggil P1 + maju + belok kanan di PROC2, lalu ulangi P2 4 kali!",
+        grade: '11',
+        name: "XI · 1 - Benteng 8 Lampu",
+        hint: "⚡ [Kelas 11] Dekomposisi 2 tingkat: PROC1 untuk pola 2 lompatan, PROC2 memanggil P1 + belok sisi benteng!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:3,t:false}],
@@ -603,8 +668,9 @@
         ]
       },
       {
-        name: "Level 9 - Labirin Ular S",
-        hint: "💡 Pakai PROC1 untuk pola (Maju 2x + Lampu) dan PROC2 untuk menyelesaikan 1 belokan U penuh!",
+        grade: '11',
+        name: "XI · 2 - Labirin Ular S",
+        hint: "⚡ [Kelas 11] Taruh pola (Maju 2x + Lampu) di PROC1 dan belokan U di PROC2 untuk menaklukkan jalur S!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:true}],
@@ -615,8 +681,9 @@
         ]
       },
       {
-        name: "Level 10 - Piramida Spiral",
-        hint: "💡 Setiap sisi piramida naik 1 tingkat di ujung! Susun 1 sisi + belok kanan di PROC1, panggil 3x lalu masuk ke puncak tengah!",
+        grade: '11',
+        name: "XI · 3 - Piramida Spiral",
+        hint: "⚡ [Kelas 11] Tiap sisi naik 1 tingkat di ujung! Susun pola 1 sisi di PROC1, panggil 3x lalu masuk ke puncak tengah.",
         start: { x: 0, y: 3, dir: 0 },
         grid: [
           [{h:2,t:true},  {h:2,t:false}, {h:2,t:false}, {h:3,t:true}],
@@ -626,8 +693,9 @@
         ]
       },
       {
-        name: "Level 11 - Puncak Salib",
-        hint: "💡 Gunakan PROC1 untuk mendaki puncak, dan PROC2 sebagai rutin 'Turun-Nyalakan-Balik-Naik' untuk mengunjungi setiap sayap!",
+        grade: '11',
+        name: "XI · 4 - Puncak Salib",
+        hint: "⚡ [Kelas 11] Gunakan PROC2 sebagai rutin 'Turun-Nyalakan-Balik-Naik' untuk mengunjungi sayap dari puncak tengah!",
         start: { x: 0, y: 2, dir: 1 },
         grid: [
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
@@ -637,9 +705,51 @@
           [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
         ]
       },
+
+      // ── KELAS 12 (SMA): Rekursi, Abstraksi Ganda, & Grand Master ──
       {
-        name: "Level 12 - Grand Master 17 Lampu",
-        hint: "💡 Tantangan akhir! Dekomposisi 2 lapis: PROC2 (Lompat-Lampu-Lompat-Lampu) → PROC1 (P2-P2-Kanan) → MAIN (4x P1 + masuk ke permata tengah)!",
+        grade: '12',
+        name: "XII · 1 - Rekursi Zigzag Panjang",
+        hint: "🏆 [Kelas 12] Pola tangga zigzag diagonal berulang 4 kali! Bisa diselesaikan dengan 4x P1 atau rekursi P1 memanggil dirinya sendiri.",
+        start: { x: 0, y: 4, dir: 0 },
+        grid: [
+          [{h:3,t:false}, {h:3,t:false}, {h:3,t:false}, {h:2,t:true},  {h:1,t:false}],
+          [{h:3,t:false}, {h:3,t:false}, {h:2,t:true},  {h:1,t:false}, {h:3,t:false}],
+          [{h:3,t:false}, {h:2,t:true},  {h:1,t:false}, {h:3,t:false}, {h:3,t:false}],
+          [{h:2,t:true},  {h:1,t:false}, {h:3,t:false}, {h:3,t:false}, {h:3,t:false}],
+          [{h:1,t:false}, {h:3,t:false}, {h:3,t:false}, {h:3,t:false}, {h:3,t:false}],
+        ]
+      },
+      {
+        grade: '12',
+        name: "XII · 2 - Bintang Radiasi",
+        hint: "🏆 [Kelas 12] Mulai dari puncak tengah! Buat PROC2 turun menyalakan 2 lampu sayap, lalu PROC1 kembali naik & putar 90°.",
+        start: { x: 2, y: 2, dir: 0 },
+        grid: [
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:false}, {h:2,t:true},  {h:2,t:false}, {h:1,t:false}],
+          [{h:1,t:true},  {h:2,t:true},  {h:3,t:false}, {h:2,t:true},  {h:1,t:true}],
+          [{h:1,t:false}, {h:2,t:false}, {h:2,t:true},  {h:2,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:true},  {h:1,t:false}, {h:1,t:false}],
+        ]
+      },
+      {
+        grade: '12',
+        name: "XII · 3 - Tiga Jembatan S",
+        hint: "🏆 [Kelas 12] Abstraksi 3 jembatan sejajar! Isi PROC2 untuk melintasi 1 jembatan penuh, dan PROC1 untuk putar balik sisi timur.",
+        start: { x: 0, y: 0, dir: 1 },
+        grid: [
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:false}],
+          [{h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}, {h:1,t:false}],
+          [{h:1,t:false}, {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:false}],
+        ]
+      },
+      {
+        grade: '12',
+        name: "XII · 4 - Grand Master 17 Lampu",
+        hint: "🏆 [Kelas 12] Tantangan Puncak! PROC2 (Lompat-Lampu-Lompat-Lampu) → PROC1 (P2-P2-Kanan) → MAIN (4x P1 + masuk ke permata tengah)!",
         start: { x: 0, y: 0, dir: 1 },
         grid: [
           [{h:1,t:true},  {h:2,t:true},  {h:3,t:true},  {h:2,t:true},  {h:1,t:true}],
@@ -665,6 +775,7 @@
     const ALL_TARGETS = ['MAIN', 'PROC1', 'PROC2'];
 
     let currentLevelIdx = 0;
+    let activeGrade = 'ALL';
     let gridState = [];
     let robot = { x: 0, y: 0, dir: 1 };
     const buffers = { MAIN: [], PROC1: [], PROC2: [] };
@@ -674,14 +785,62 @@
     let isRunning = false;
     let runTimer = null;
 
+    function detectGradeFromClass(cls) {
+      const s = String(cls || '').trim().toUpperCase();
+      if (s.startsWith('VIII')) return '8';
+      if (s.startsWith('XII')) return '12';
+      if (s.startsWith('XI')) return '11';
+      if (s.startsWith('X')) return '10';
+      return 'ALL';
+    }
+
+    function getFilteredIndices(grade = activeGrade) {
+      const out = [];
+      LEVELS.forEach((lvl, i) => {
+        if (grade === 'ALL' || lvl.grade === grade) out.push(i);
+      });
+      return out.length ? out : LEVELS.map((_, i) => i);
+    }
+
+    function renderGradeTabs() {
+      const wrap = document.getElementById('grade-tabs');
+      if (!wrap) return;
+      const cleared = rd('pb.lightbot.cleared') || [];
+      wrap.innerHTML = GRADE_META.map((g) => {
+        const indices = getFilteredIndices(g.id);
+        const doneCnt = indices.filter((idx) => cleared.includes(idx)).length;
+        const on = activeGrade === g.id ? ' on' : '';
+        return `<button type="button" class="gtab${on}" data-grade="${g.id}">${g.icon} ${g.label} (${doneCnt}/${indices.length})</button>`;
+      }).join('');
+      wrap.querySelectorAll('[data-grade]').forEach((btn) => {
+        btn.onclick = () => setGradeFilter(btn.dataset.grade);
+      });
+    }
+
+    function setGradeFilter(grade) {
+      activeGrade = GRADE_META.some((g) => g.id === grade) ? grade : 'ALL';
+      const indices = getFilteredIndices(activeGrade);
+      if (!indices.includes(currentLevelIdx)) {
+        const cleared = rd('pb.lightbot.cleared') || [];
+        const firstUnsolved = indices.find((idx) => !cleared.includes(idx));
+        initLevel(firstUnsolved !== undefined ? firstUnsolved : indices[0]);
+      } else {
+        refreshLevelSelect();
+        renderGradeTabs();
+      }
+    }
+
     function refreshLevelSelect() {
       const sel = document.getElementById('level-select');
       if (!sel) return;
       const cleared = rd('pb.lightbot.cleared') || [];
-      sel.innerHTML = LEVELS.map((lvl, i) =>
-        `<option value="${i}">${cleared.includes(i) ? '✓ ' : ''}${lvl.name}</option>`
-      ).join('');
+      const indices = getFilteredIndices(activeGrade);
+      sel.innerHTML = indices.map((idx) => {
+        const lvl = LEVELS[idx];
+        return `<option value="${idx}">${cleared.includes(idx) ? '✓ ' : ''}${lvl.name}</option>`;
+      }).join('');
       sel.value = String(currentLevelIdx);
+      renderGradeTabs();
     }
 
     function updateHudPills() {
@@ -804,11 +963,17 @@
     }
 
     function prevLevel() {
-      initLevel(currentLevelIdx - 1);
+      const indices = getFilteredIndices(activeGrade);
+      const pos = Math.max(0, indices.indexOf(currentLevelIdx));
+      const prevIdx = indices[(pos - 1 + indices.length) % indices.length];
+      initLevel(prevIdx);
     }
 
     function nextLevel() {
-      initLevel(currentLevelIdx + 1);
+      const indices = getFilteredIndices(activeGrade);
+      const pos = Math.max(0, indices.indexOf(currentLevelIdx));
+      const nextIdx = indices[(pos + 1) % indices.length];
+      initLevel(nextIdx);
     }
 
     function selectTarget(target) {
@@ -1280,7 +1445,11 @@
 
     window.__lightbot = {
       LEVELS,
+      GRADE_META,
       buffers,
+      detectGradeFromClass,
+      setGradeFilter,
+      getFilteredIndices,
       initLevel,
       addCommand,
       removeCommand,
@@ -1293,7 +1462,12 @@
       checkWin
     };
 
-    initLevel(0);
+    const initialGrade = detectGradeFromClass(playerKelas);
+    activeGrade = initialGrade;
+    const startPool = getFilteredIndices(initialGrade);
+    const initialCleared = rd('pb.lightbot.cleared') || [];
+    const firstPending = startPool.find((idx) => !initialCleared.includes(idx));
+    initLevel(firstPending !== undefined ? firstPending : startPool[0]);
   </script>
 </body>
 </html>
