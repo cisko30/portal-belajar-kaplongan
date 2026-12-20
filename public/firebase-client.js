@@ -1077,17 +1077,20 @@
           throw err;
         }
         const curTok = await verifySessionToken(getToken());
-        if (curTok) {
-          if (curTok.role !== 'siswa') {
-            const err = new Error('Fitur ubah password ini khusus akun siswa.');
-            err.status = 403;
-            throw err;
-          }
-          if (String(curTok.sub || '') !== cleanNis) {
-            const err = new Error('Kamu hanya dapat mengubah password akun NIS milikmu sendiri.');
-            err.status = 403;
-            throw err;
-          }
+        if (!curTok) {
+          const err = new Error('Silakan login terlebih dahulu menggunakan akun siswa sebelum mengubah password.');
+          err.status = 401;
+          throw err;
+        }
+        if (curTok.role !== 'siswa') {
+          const err = new Error('Fitur ubah password ini khusus akun siswa.');
+          err.status = 403;
+          throw err;
+        }
+        if (String(curTok.sub || '') !== cleanNis) {
+          const err = new Error('Kamu hanya dapat mengubah password akun NIS milikmu sendiri.');
+          err.status = 403;
+          throw err;
         }
         if (newPw.length < 4 || newPw.length > 72) {
           const err = new Error('Password baru harus 4–72 karakter.');

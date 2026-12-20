@@ -3959,7 +3959,7 @@
           <div style="display:grid;gap:10px;max-width:460px">
             <div>
               <label class="fp-label">NIS (Nomor Induk Siswa)</label>
-              <input class="fp-input" id="saNis" value="${esc(myNis)}" ${myNis?'readonly':''} placeholder="Masukkan NIS akunmu"/>
+              <input class="fp-input" id="saNis" value="${esc(myNis)}" readonly placeholder="NIS otomatis sesuai akun yang sedang login"/>
             </div>
             <div>
               <label class="fp-label">Password Saat Ini</label>
@@ -3979,8 +3979,8 @@
               <input type="checkbox" id="saShowPw"/> Tampilkan password
             </label>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px">
-              <button type="button" class="fp-btn" id="saSaveBtn">🔑 Simpan Password Baru</button>
-              <span id="saMsg" style="font-size:12.5px;font-weight:600;color:#475569"></span>
+              <button type="button" class="fp-btn" id="saSaveBtn" ${myNis?'':'disabled'}>🔑 Simpan Password Baru</button>
+              <span id="saMsg" style="font-size:12.5px;font-weight:600;color:${myNis?'#475569':'#b45309'}">${myNis?'':'Masuk menggunakan NIS terdaftar untuk dapat mengubah password akunmu.'}</span>
             </div>
           </div>
         </div>`;
