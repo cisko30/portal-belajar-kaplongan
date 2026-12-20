@@ -101,7 +101,7 @@ input.in{padding:12px;border-radius:12px;border:0;font:600 15px Nunito;width:100
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rd=k=>{const v=localStorage.getItem(k);try{return JSON.parse(v)}catch(_){return v}};
-const nama=rd('pb.murid.nama')||'Pemain', kelas=String(rd('pb.murid.myClass')||'').replace(/\s/g,'');
+const nama=rd('pb.murid.nama')||'Pemain', kelas=String(rd('pb.murid.myClass')||'').trim().replace(/\s+/g,' ');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let MUTE=rd('pb.game.mute')===1;let AC;function beep(f=660,d=.12,t='triangle'){if(MUTE)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.2,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(_){}}
 const good=()=>{beep(660);setTimeout(()=>beep(990),90)}, bad=()=>beep(160,.25,'sawtooth');
@@ -168,21 +168,50 @@ const BUILTIN_QUIZZES = [
       { q: 'Perintah SQL untuk mengambil seluruh data dari tabel "materi" adalah...', o: ['SELECT * FROM materi;', 'GET * FROM materi;', 'SHOW materi;', 'FETCH ALL materi;'], a: 0 },
       { q: 'Perangkat jaringan yang berfungsi menghubungkan beberapa jaringan berbeda dan memilih rute paket data terbaik adalah...', o: ['Router', 'Hub', 'Kabel UTP', 'Repeater'], a: 0 }
     ]
+  },
+  {
+    j: 'Quiz Algoritma, Jaringan & AI Kelas XI', k: 'XI',
+    soal: [
+      { q: 'Struktur kendali dalam pemrograman yang digunakan untuk menjalankan blok kode secara berulang selama kondisi terpenuhi adalah...', o: ['Loop / Perulangan', 'Konstanta', 'Variabel Global', 'Komentar'], a: 0 },
+      { q: 'Tipe struktur data linear yang bekerja dengan prinsip LIFO (Last In, First Out) adalah...', o: ['Stack (Tumpukan)', 'Queue (Antrean)', 'Array Acak', 'Graph'], a: 0 },
+      { q: 'Protokol jaringan yang otomatis memberikan alamat IP dinamis ke perangkat klien adalah...', o: ['DHCP', 'DNS', 'SMTP', 'ICMP'], a: 0 },
+      { q: 'Cabang kecerdasan artifisial yang melatih model komputer mempelajari pola dari data tanpa diprogram aturan satu per satu disebut...', o: ['Machine Learning', 'Defragmentasi', 'Overclocking', 'Virtualisasi BIOS'], a: 0 },
+      { q: 'Langkah pertama dalam berpikir komputasional untuk memecah masalah besar menjadi bagian-bagian kecil yang mudah diselesaikan adalah...', o: ['Dekomposisi', 'Kompilasi', 'Enkripsi', 'Rendering'], a: 0 }
+    ]
   }
 ];
 
+const getGradeTier=(val)=>{
+  const s=String(val||'').trim().toUpperCase().replace(/^KELAS[\s.:_-]*/i,'');
+  if(!s) return '';
+  const tok=s.split(/[\s._-]+/)[0];
+  if(/^(XII(?![IVX])|12(?![0-9]))/.test(tok)) return '12';
+  if(/^(XI(?![IVX])|11(?![0-9]))/.test(tok)) return '11';
+  if(/^(VIII(?![IVX])|8(?![0-9]))/.test(tok)) return '8';
+  if(/^(X(?![IVX])|10(?![0-9]))/.test(tok)) return '10';
+  return '';
+};
+const isTierOnly=(c)=>['8','10','11','12','VIII','X','XI','XII'].includes(c);
 const matchesKelas=(qk,my)=>{
-  if(!my||!qk) return true;
-  const m=String(my).replace(/\s/g,'').toUpperCase();
+  if(typeof isStaffSession==='function' && isStaffSession()) return true;
+  const myNorm=String(my||'').trim().toUpperCase().replace(/^KELAS[\s.:_-]*/i,'').replace(/\s+/g,'-');
+  const myTier=getGradeTier(myNorm);
+  if(!myNorm||!myTier) return false;
+  if(!qk) return false;
   return String(qk).split(',').some(part=>{
-    const c=part.replace(/\s/g,'').toUpperCase();
-    return !c||c==='SEMUA'||c==='ALL'||c===m||m.startsWith(c+'-');
+    const c=part.trim().toUpperCase().replace(/^KELAS[\s.:_-]*/i,'').replace(/\s+/g,'-');
+    if(!c) return false;
+    if(c==='SEMUA'||c==='ALL') return true;
+    if(c===myNorm||myNorm.startsWith(c+'-')||c.startsWith(myNorm+'-')) return true;
+    const cTier=getGradeTier(c);
+    if(!cTier||cTier!==myTier) return false;
+    return isTierOnly(c);
   });
 };
 async function load(){
   const rawRole=rd('userRole');
-  const role=String(rawRole||'').replace(/^"|"$/g,'').trim();
-  const isStaff=['guru','admin'].includes(role)&&!!localStorage.getItem('pb.guru.passphrase');
+  const role=String(rawRole||'').replace(/^"|"$/g,'').trim().toLowerCase();
+  const isStaff=['guru','admin'].includes(role)&&!!localStorage.getItem('pb.guru.passphrase')&&!localStorage.getItem('pb.murid.nis');
   const isStudent=['siswa','murid'].includes(role)&&!!(localStorage.getItem('pb.murid.nis')||localStorage.getItem('pb.murid.nama'));
   if(!isStaff&&!isStudent){
     app.innerHTML=`<div class="card" style="max-width:520px;margin:64px auto;text-align:center;padding:34px 26px;border-color:#ffcb0588">
@@ -196,33 +225,44 @@ async function load(){
     </div>`;
     return;
   }
+  if(isStudent && !isStaff && !getGradeTier(kelas)){
+    app.innerHTML=`<div class="card" style="max-width:520px;margin:64px auto;text-align:center;padding:34px 26px;border-color:#ffcb0588">
+      <div style="font-size:52px;margin-bottom:10px">🔒</div>
+      <h1 class="f" style="margin:0 0 10px">Kelas Akun Belum Terverifikasi</h1>
+      <p style="opacity:.9;line-height:1.65;margin:0 0 22px">Paket Arena Game Quiz dikunci otomatis sesuai kelas pada akunmu (Kelas VIII, X, XI, atau XII). Buka dashboard murid untuk memeriksa data kelasmu.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn" href="/dashboard-murid.html" style="text-decoration:none">Buka Dashboard Murid &rarr;</a>
+        <a class="btn ghost" href="/portal-belajar.html" style="text-decoration:none">Kembali ke Portal</a>
+      </div>
+    </div>`;
+    return;
+  }
   app.innerHTML='<h2 class="f">Memuat quiz…</h2>';
   try{
     if(window.colabDb && window.colabDb.whenReady) await window.colabDb.whenReady();
     if(window.colabDb && window.colabDb.isReady()){
       const c=await window.colabDb.catalog.pull();
-      QUIZZES=(c.quiz||[]).filter(q=>Array.isArray(q.soal)&&q.soal.length&&matchesKelas(q.k,kelas));
+      QUIZZES=(c.quiz||[]).filter(q=>Array.isArray(q.soal)&&q.soal.length&&(isStaff||matchesKelas(q.k,kelas)));
     } else {
       const r=await fetch('/api/drive/materials?catalog=1',{cache:'no-store'});
       if(r.ok && (r.headers.get('content-type')||'').includes('json')){
         const c=await r.json();
-        QUIZZES=(c.quiz||[]).filter(q=>Array.isArray(q.soal)&&q.soal.length&&matchesKelas(q.k,kelas));
+        QUIZZES=(c.quiz||[]).filter(q=>Array.isArray(q.soal)&&q.soal.length&&(isStaff||matchesKelas(q.k,kelas)));
       }
     }
   }catch(_){}
   if(!QUIZZES || !QUIZZES.length){
     try {
       const local = rd('pb.guru.quiz') || [];
-      const filtered = local.filter(q=>Array.isArray(q.soal)&&q.soal.length&&matchesKelas(q.k,kelas));
+      const filtered = local.filter(q=>Array.isArray(q.soal)&&q.soal.length&&(isStaff||matchesKelas(q.k,kelas)));
       if(filtered.length) QUIZZES = filtered;
-      else if(local.length) QUIZZES = local;
+      else if(isStaff && local.length) QUIZZES = local;
     } catch(_){}
   }
   if(!QUIZZES || !QUIZZES.length){
-    QUIZZES = BUILTIN_QUIZZES.filter(q=>matchesKelas(q.k,kelas));
-    if(!QUIZZES.length) QUIZZES = BUILTIN_QUIZZES;
+    QUIZZES = isStaff ? BUILTIN_QUIZZES.slice() : BUILTIN_QUIZZES.filter(q=>matchesKelas(q.k,kelas));
   }
-  if(new URLSearchParams(location.search).get('kelola')==='1') return manage();
+  if(new URLSearchParams(location.search).get('kelola')==='1' && isStaff) return manage();
   home();
 }
 const AVAS=['🦊','🐼','🐸','🦄','🐯','🐙','🤖','👾','🐲','🦁','🐧','🐵'];
@@ -241,7 +281,7 @@ const bumpAns=ok=>{
 };
 const LIVE_MODE_NAMES={gold:'💰 Gold Rush',balon:'🎈 Balon Pecah',tikus:'🔨 Pukul Tikus',roket:'🚀 Balap Roket',cocok:'🧩 Kartu Cocok',candy:'🍬 Candy Quest',fish:'🦈 Fishing Frenzy',cyber:'💻 Cyber Hack',petualangan:'🗺️ Petualangan Bonus',menara:'🏰 Pertahanan Menara',roda:'🎡 Roda Keberuntungan',bos:'🐉 Duel Bos Raksasa'};
 const liveLocalKey=pin=>'pb.live.room.'+String(pin||'').trim();
-const isStaffSession=()=>{const r=String(rd('userRole')||'').replace(/^"|"$/g,'').trim();return (r==='guru'||r==='admin')&&!!localStorage.getItem('pb.guru.passphrase');};
+const isStaffSession=()=>{const r=String(rd('userRole')||'').replace(/^"|"$/g,'').trim().toLowerCase();return (r==='guru'||r==='admin')&&!!localStorage.getItem('pb.guru.passphrase')&&!localStorage.getItem('pb.murid.nis');};
 async function liveApi(op, arg1, arg2){
   if(window.colabDb && window.colabDb.whenReady) await window.colabDb.whenReady();
   const hasColab = window.colabDb && window.colabDb.isReady() && window.colabDb.live;
@@ -320,8 +360,23 @@ function openLiveHost(pin, initialRoom){
 }
 async function joinLiveRoom(pin){
   stopLivePoll();
+  if(!isStaffSession()){
+    if(!getGradeTier(kelas)) throw new Error('Kelas akun belum terverifikasi. Cek dashboard murid terlebih dahulu.');
+    let preview=null;
+    try{ preview=await liveApi('get',pin); }catch(_){}
+    const preKelas=preview&&((preview.quiz&&preview.quiz.k)||preview.kelas)||'';
+    if(preKelas && !matchesKelas(preKelas,kelas)){
+      throw new Error('Room Live #'+pin+' terkunci untuk Kelas '+preKelas+'. Akunmu berada di Kelas '+(kelas||'-')+'.');
+    }
+  }
   const uid=localStorage.getItem('pb.murid.nis')||nama+'|'+kelas;
   let cur=await liveApi('join',{pin,userId:uid,nama,kelas,ava:ava()});
+  if(!isStaffSession()){
+    const joinedKelas=cur&&((cur.quiz&&cur.quiz.k)||cur.kelas)||'';
+    if(joinedKelas && !matchesKelas(joinedKelas,kelas)){
+      throw new Error('Room Live #'+pin+' terkunci untuk Kelas '+joinedKelas+'. Akunmu berada di Kelas '+(kelas||'-')+'.');
+    }
+  }
   window._liveRoom={pin:cur.pin,mode:cur.mode};
   window._liveScore=0; window._liveStreak=0; window._liveAnswered=0; window._liveFinal=0;
   const launch=()=>{
@@ -367,7 +422,8 @@ async function syncProgress(mode,points){
 const level=()=>Math.floor(Math.sqrt(xp()/50))+1;
 const ava=()=>rd('pb.game.ava')||'🦊';
 function home(){
-  app.innerHTML=`<div class="top"><div><h1 class="f" style="margin:0">🎮 Arena Game Quiz</h1><div>Halo <b>${esc(nama)}</b>${kelas?' · Kelas '+esc(kelas):''} — ayo main sambil belajar!</div></div>
+  const staffMode=isStaffSession();
+  app.innerHTML=`<div class="top"><div><h1 class="f" style="margin:0">🎮 Arena Game Quiz</h1><div>Halo <b>${esc(nama)}</b>${kelas?' · Kelas '+esc(kelas):''}${!staffMode&&kelas?' · 🔒 Paket Terkunci':''} — ayo main sambil belajar!</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" style="text-decoration:none" href="/portal-belajar.html">🏠 Home</a><button type="button" class="btn ghost" onclick="location.href=isStaffSession()?'/dashboard-guru.html':'/dashboard-murid.html'">← Dashboard</button></div></div>
   <div class="card" style="margin:18px 0"><div class="lvl"><span class="float" style="font-size:52px">${ava()}</span><div style="flex:1"><b class="f" style="font-size:20px">Level ${level()}</b> · ${xp()} XP<div class="bar" style="margin-top:6px"><div style="width:${Math.min(100,(xp()-50*(level()-1)**2)/(50*level()**2-50*(level()-1)**2)*100)}%"></div></div></div>
   <button class="btn ghost" onclick="MUTE=!MUTE;localStorage.setItem('pb.game.mute',MUTE?1:0);home()">${MUTE?'🔇':'🔊'}</button></div>

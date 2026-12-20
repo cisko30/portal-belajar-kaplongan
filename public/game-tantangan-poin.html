@@ -29,6 +29,17 @@
   </header>
 
   <main id="app" class="wrap">
+    <!-- Gate Login / Kelas Akun -->
+    <section id="screen-locked" class="lock-card" hidden>
+      <div style="font-size:48px;line-height:1">🔒</div>
+      <h2 id="lock-title">Login Diperlukan</h2>
+      <p class="lead" id="lock-desc" style="margin-inline:auto">Silakan masuk ke akun Portal Belajar terlebih dahulu. Jenjang kelas pada game ini otomatis terkunci sesuai akunmu.</p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn" id="lock-cta" href="/portal-belajar.html?login=1&next=%2Fgame-tantangan-poin.html" style="text-decoration:none;display:inline-flex;align-items:center">Masuk ke Portal &rarr;</a>
+        <a class="btn ghost" href="/portal-belajar.html" style="text-decoration:none;display:inline-flex;align-items:center">🏠 Kembali ke Home</a>
+      </div>
+    </section>
+
     <!-- Layar 1: pengaturan -->
     <section id="screen-setup">
       <div class="hero">
@@ -42,7 +53,7 @@
       </div>
 
       <form id="setup" class="panel">
-        <fieldset>
+        <fieldset id="fs-grade">
           <legend>Kelas</legend>
           <div class="seg">
             <label><input type="radio" name="grade" value="8" checked><span>Kelas 8</span></label>
@@ -50,6 +61,7 @@
             <label><input type="radio" name="grade" value="11"><span>Kelas 11</span></label>
             <label><input type="radio" name="grade" value="12"><span>Kelas 12</span></label>
           </div>
+          <p class="note lock-note" id="grade-note"></p>
         </fieldset>
 
         <fieldset>

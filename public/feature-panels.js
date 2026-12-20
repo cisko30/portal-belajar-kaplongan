@@ -3653,7 +3653,6 @@
             <button class="fp-btn sm" data-enter-materi="1">Masuk</button>
           </div></div>`).join('')}</div>`;
       b.querySelectorAll('[data-enter-materi]').forEach(btn=>btn.onclick=()=>open('materi'));
-      const c=b.querySelector('#chgKelas'); if(c) c.onclick=()=>{ setMyClass(null); close(); showClassGate(); };
     }};
   }
 

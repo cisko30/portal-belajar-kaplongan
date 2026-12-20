@@ -161,6 +161,85 @@
       color: #fff;
     }
 
+    .gtab:disabled,
+    .gtab.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: rgba(226, 232, 240, 0.72);
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    .gtab:disabled:hover,
+    .gtab.locked:hover {
+      background: rgba(226, 232, 240, 0.72);
+      border-color: #cbd5e1;
+    }
+
+    .lb-lock-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .lb-lock-card {
+      max-width: 460px;
+      width: 100%;
+      background: #1e293b;
+      border: 1.5px solid #38bdf8;
+      border-radius: 20px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    }
+
+    .lb-lock-card h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .lb-lock-card p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .lb-lock-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .lb-lock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      background: #0284c7;
+      color: #fff;
+      border: 1px solid #38bdf8;
+    }
+
+    .lb-lock-btn.ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+    }
+
     .canvas-wrap {
       flex: 1;
       width: 100%;
@@ -532,8 +611,14 @@
     const ctx = canvas.getContext('2d');
 
     const rd = (k) => { const v = localStorage.getItem(k); try { return JSON.parse(v); } catch (_) { return v; } };
-    const playerNama = rd('pb.murid.nama') || 'Pemain';
-    const playerKelas = String(rd('pb.murid.myClass') || '').replace(/\s/g, '');
+    const rawUserRole = rd('userRole');
+    const authRole = String(rawUserRole || '').replace(/^"|"$/g, '').trim().toLowerCase();
+    const isStaff = (authRole === 'guru' || authRole === 'admin') && !!localStorage.getItem('pb.guru.passphrase') && !localStorage.getItem('pb.murid.nis');
+    const isStudent = (authRole === 'siswa' || authRole === 'murid') && !!(localStorage.getItem('pb.murid.nis') || localStorage.getItem('pb.murid.nama'));
+    const playerNama = isStaff ? (rd('pb.guru.nama') || 'Guru / Admin') : (rd('pb.murid.nama') || 'Pemain');
+    const playerKelas = isStaff ? '' : String(rd('pb.murid.myClass') || '').trim();
+    let lockedGrade = '';
+    let hasLightbotAccess = false;
     let isMuted = rd('pb.game.mute') === 1;
     let fastMode = false;
     let ac = null;
@@ -795,39 +880,59 @@
     let runTimer = null;
 
     function detectGradeFromClass(cls) {
-      const s = String(cls || '').trim().toUpperCase();
-      if (s.startsWith('VIII')) return '8';
-      if (s.startsWith('XII')) return '12';
-      if (s.startsWith('XI')) return '11';
-      if (s.startsWith('X')) return '10';
-      return 'ALL';
+      const s = String(cls || '').trim().toUpperCase().replace(/^KELAS[\s.:_-]*/i, '');
+      if (!s) return '';
+      const tok = s.split(/[\s._-]+/)[0];
+      if (/^(XII(?![IVX])|12(?![0-9]))/.test(tok)) return '12';
+      if (/^(XI(?![IVX])|11(?![0-9]))/.test(tok)) return '11';
+      if (/^(VIII(?![IVX])|8(?![0-9]))/.test(tok)) return '8';
+      if (/^(X(?![IVX])|10(?![0-9]))/.test(tok)) return '10';
+      return '';
     }
 
     function getFilteredIndices(grade = activeGrade) {
+      const targetGrade = (!isStaff && lockedGrade) ? lockedGrade : grade;
       const out = [];
       LEVELS.forEach((lvl, i) => {
-        if (grade === 'ALL' || lvl.grade === grade) out.push(i);
+        if (targetGrade === 'ALL' || lvl.grade === targetGrade) out.push(i);
       });
-      return out.length ? out : LEVELS.map((_, i) => i);
+      if (out.length) return out;
+      if (!isStaff && lockedGrade) return [];
+      return LEVELS.map((_, i) => i);
     }
 
     function renderGradeTabs() {
       const wrap = document.getElementById('grade-tabs');
       if (!wrap) return;
       const cleared = rd('pb.lightbot.cleared') || [];
-      wrap.innerHTML = GRADE_META.map((g) => {
-        const indices = getFilteredIndices(g.id);
+      const tabs = (!isStaff && lockedGrade)
+        ? GRADE_META.filter((g) => g.id !== 'ALL')
+        : GRADE_META;
+      wrap.innerHTML = tabs.map((g) => {
+        const isLockedTab = !isStaff && !!lockedGrade && g.id !== lockedGrade;
+        const indices = [];
+        LEVELS.forEach((lvl, i) => {
+          if (g.id === 'ALL' || lvl.grade === g.id) indices.push(i);
+        });
         const doneCnt = indices.filter((idx) => cleared.includes(idx)).length;
         const on = activeGrade === g.id ? ' on' : '';
-        return `<button type="button" class="gtab${on}" data-grade="${g.id}">${g.icon} ${g.label} (${doneCnt}/${indices.length})</button>`;
+        const lockLabel = playerKelas || `Kelas ${lockedGrade}`;
+        const disAttr = isLockedTab ? ` disabled aria-disabled="true" title="Terkunci otomatis sesuai akun ${lockLabel}"` : '';
+        const lockMark = isLockedTab ? ' 🔒' : '';
+        return `<button type="button" class="gtab${on}${isLockedTab ? ' locked' : ''}" data-grade="${g.id}"${disAttr}>${g.icon} ${g.label} (${doneCnt}/${indices.length})${lockMark}</button>`;
       }).join('');
       wrap.querySelectorAll('[data-grade]').forEach((btn) => {
-        btn.onclick = () => setGradeFilter(btn.dataset.grade);
+        btn.onclick = () => {
+          if (btn.disabled) return;
+          setGradeFilter(btn.dataset.grade);
+        };
       });
     }
 
     function setGradeFilter(grade) {
-      activeGrade = GRADE_META.some((g) => g.id === grade) ? grade : 'ALL';
+      if (!hasLightbotAccess) return;
+      const targetGrade = (!isStaff && lockedGrade) ? lockedGrade : grade;
+      activeGrade = GRADE_META.some((g) => g.id === targetGrade) ? targetGrade : (lockedGrade || 'ALL');
       const indices = getFilteredIndices(activeGrade);
       if (!indices.includes(currentLevelIdx)) {
         const cleared = rd('pb.lightbot.cleared') || [];
@@ -859,7 +964,8 @@
       const xEl = document.getElementById('xpPill');
       const mBtn = document.getElementById('muteBtn');
       const sBtn = document.getElementById('speedBtn');
-      if (pEl) pEl.textContent = `${playerNama}${playerKelas ? ' · ' + playerKelas : ''} · ${done.length}/${LEVELS.length} ✓`;
+      const lockBadge = (!isStaff && lockedGrade) ? ' · 🔒 Terkunci' : '';
+      if (pEl) pEl.textContent = `${playerNama}${playerKelas ? ' · ' + playerKelas : ''}${lockBadge} · ${done.length}/${LEVELS.length} ✓`;
       if (xEl) xEl.textContent = `✨ ${xpVal} XP`;
       if (mBtn) mBtn.textContent = isMuted ? '🔇' : '🔊';
       if (sBtn) sBtn.textContent = fastMode ? '⚡ 2x' : '⚡ 1x';
@@ -935,8 +1041,15 @@
     }
 
     function initLevel(idx) {
+      if (!hasLightbotAccess) return;
       stopExecution();
-      currentLevelIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
+      let safeIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
+      if (!isStaff && lockedGrade) {
+        const allowed = getFilteredIndices(lockedGrade);
+        if (!allowed.includes(safeIdx)) safeIdx = allowed[0];
+        activeGrade = lockedGrade;
+      }
+      currentLevelIdx = safeIdx;
       const lvl = LEVELS[currentLevelIdx];
       refreshLevelSelect();
       const hintEl = document.getElementById('levelHint');
@@ -1471,12 +1584,60 @@
       checkWin
     };
 
-    const initialGrade = detectGradeFromClass(playerKelas);
-    activeGrade = initialGrade;
-    const startPool = getFilteredIndices(initialGrade);
-    const initialCleared = rd('pb.lightbot.cleared') || [];
-    const firstPending = startPool.find((idx) => !initialCleared.includes(idx));
-    initLevel(firstPending !== undefined ? firstPending : startPool[0]);
+    function showLightbotAuthGate(reason) {
+      Array.from(document.body.children).forEach((el) => {
+        if (el.id !== 'auth-gate' && el.tagName !== 'SCRIPT') el.hidden = true;
+      });
+      let gate = document.getElementById('auth-gate');
+      if (!gate) {
+        gate = document.createElement('div');
+        gate.id = 'auth-gate';
+        gate.className = 'lb-lock-gate';
+        gate.setAttribute('role', 'dialog');
+        gate.setAttribute('aria-modal', 'true');
+        gate.setAttribute('aria-labelledby', 'lb-gate-title');
+        document.body.appendChild(gate);
+      }
+      const nextUrl = encodeURIComponent('/game-lightbot.html' + location.search);
+      if (reason === 'no-class') {
+        gate.innerHTML = `<div class="lb-lock-card">
+          <div style="font-size:48px;margin-bottom:8px">🔒</div>
+          <h2 id="lb-gate-title">Kelas Akun Belum Terverifikasi</h2>
+          <p>Level Lightbot dikunci otomatis berdasarkan kelas pada akunmu (Kelas VIII, X, XI, atau XII). Kelas akunmu saat ini belum terbaca, silakan buka dashboard murid terlebih dahulu.</p>
+          <div class="lb-lock-actions">
+            <a class="lb-lock-btn" href="/dashboard-murid.html">Buka Dashboard Murid &rarr;</a>
+            <a class="lb-lock-btn ghost" href="/portal-belajar.html">Kembali ke Portal</a>
+          </div>
+        </div>`;
+      } else {
+        gate.innerHTML = `<div class="lb-lock-card">
+          <div style="font-size:48px;margin-bottom:8px">🔒</div>
+          <h2 id="lb-gate-title">Login Diperlukan</h2>
+          <p>Lightbot Coding Isometric hanya dapat dimainkan setelah masuk ke akun Portal Belajar agar level otomatis menyesuaikan kelasmu.</p>
+          <div class="lb-lock-actions">
+            <a class="lb-lock-btn" href="/portal-belajar.html?login=1&next=${nextUrl}">Masuk ke Portal &rarr;</a>
+            <a class="lb-lock-btn ghost" href="/portal-belajar.html#mapel">📚 Buka Materi Jenjang</a>
+          </div>
+        </div>`;
+      }
+    }
+
+    lockedGrade = isStaff ? '' : detectGradeFromClass(playerKelas);
+    if (!isStaff && !isStudent) {
+      hasLightbotAccess = false;
+      showLightbotAuthGate('unauth');
+    } else if (isStudent && !lockedGrade) {
+      hasLightbotAccess = false;
+      showLightbotAuthGate('no-class');
+    } else {
+      hasLightbotAccess = true;
+      const initialGrade = isStaff ? (detectGradeFromClass(playerKelas) || 'ALL') : lockedGrade;
+      activeGrade = initialGrade;
+      const startPool = getFilteredIndices(initialGrade);
+      const initialCleared = rd('pb.lightbot.cleared') || [];
+      const firstPending = startPool.find((idx) => !initialCleared.includes(idx));
+      initLevel(firstPending !== undefined ? firstPending : startPool[0]);
+    }
   </script>
 </body>
 </html>

@@ -145,6 +145,22 @@ legend { padding: 0; margin-bottom: 10px; font: 700 .8rem/1.2 var(--f-body); tex
   background: var(--panel-2); border: 2px solid var(--line); font-weight: 600;
 }
 .seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.seg input:disabled { cursor: not-allowed; }
+.seg input:disabled + span { opacity: .42; filter: grayscale(.35); cursor: not-allowed; border-style: dashed; }
+.lock-note { color: var(--accent); font-weight: 600; }
+.lock-card {
+  max-width: 540px;
+  margin: 40px auto;
+  padding: 28px 24px;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.lock-card .lead { color: var(--muted); font-size: 1rem; max-width: 40ch; }
 .seg input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
 .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
 .names input[type="text"] {

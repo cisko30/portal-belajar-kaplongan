@@ -27,19 +27,29 @@
     }
   }
   function detectGrade(cls) {
-    var c = String(cls || "").trim().toUpperCase();
-    if (/^XII/.test(c)) return "12";
-    if (/^XI/.test(c)) return "11";
-    if (/^X(?:-|$)/.test(c)) return "10";
-    return "8";
+    var s = String(cls || "").trim().toUpperCase().replace(/^KELAS[\s.:_-]*/i, "");
+    if (!s) return "";
+    var tok = s.split(/[\s._-]+/)[0];
+    if (/^(XII(?![IVX])|12(?![0-9]))/.test(tok)) return "12";
+    if (/^(XI(?![IVX])|11(?![0-9]))/.test(tok)) return "11";
+    if (/^(VIII(?![IVX])|8(?![0-9]))/.test(tok)) return "8";
+    if (/^(X(?![IVX])|10(?![0-9]))/.test(tok)) return "10";
+    return "";
   }
   function isStaffSession() {
     var r = String(rd("userRole") || "").replace(/^"|"$/g, "").trim();
     return (r === "guru" || r === "admin") && !!localStorage.getItem("pb.guru.passphrase") && !localStorage.getItem("pb.murid.nis");
   }
+  function isStudentSession() {
+    var r = String(rd("userRole") || "").replace(/^"|"$/g, "").trim();
+    return (r === "siswa" || r === "murid") && !!(localStorage.getItem("pb.murid.nis") || localStorage.getItem("pb.murid.nama"));
+  }
 
-  var playerNama = String(rd("pb.murid.nama") || "").trim() || (isStaffSession() ? "Guru" : "Pemain");
-  var playerKelas = String(rd("pb.murid.myClass") || "").replace(/\s/g, "");
+  var staffOk = isStaffSession();
+  var studentOk = !staffOk && isStudentSession();
+  var playerNama = String(rd("pb.murid.nama") || "").trim() || (staffOk ? "Guru" : "Pemain");
+  var playerKelas = String(rd("pb.murid.myClass") || "").trim().replace(/\s+/g, " ");
+  var lockedGrade = studentOk ? detectGrade(playerKelas) : "";
   var isMuted = rd("pb.game.mute") === 1;
   var ac = null;
 
@@ -63,7 +73,7 @@
   function goodSfx() { beep(660, 0.1); setTimeout(function () { beep(990, 0.14); }, 90); }
   function badSfx() { beep(160, 0.24, "sawtooth"); }
 
-  var defaultGrade = detectGrade(playerKelas);
+  var defaultGrade = lockedGrade || detectGrade(playerKelas) || "8";
   var S = {
     grade: defaultGrade, mode: "versus", count: 2, base: 30, limit: 30, wager: false, penalty: false,
     names: ["Tim 1", "Tim 2", "Tim 3", "Tim 4"], touched: [false, false, false, false],
@@ -107,16 +117,21 @@
     return e && typeof e[p] === "string" ? e[p] : "";
   }
   function show(name) {
-    ["setup", "board", "result"].forEach(function (n) { $("screen-" + n).hidden = n !== name; });
+    ["locked", "setup", "board", "result"].forEach(function (n) {
+      var el = $("screen-" + n);
+      if (el) el.hidden = n !== name;
+    });
     window.scrollTo(0, 0);
   }
 
   /* ---------- HUD Portal Belajar ---------- */
   function syncPortalChrome() {
     var dashLink = $("dashLink");
-    if (dashLink) dashLink.href = isStaffSession() ? "/dashboard-guru.html" : "/dashboard-murid.html";
+    if (dashLink) dashLink.href = staffOk ? "/dashboard-guru.html" : "/dashboard-murid.html";
     var playerPill = $("playerPill");
-    if (playerPill) playerPill.textContent = playerNama + (playerKelas ? " \u00b7 " + playerKelas : "");
+    if (playerPill) {
+      playerPill.textContent = playerNama + (playerKelas ? " \u00b7 " + playerKelas : "") + (lockedGrade ? " \u00b7 \ud83d\udd12 Kelas " + lockedGrade : "");
+    }
     var xpPill = $("xpPill");
     if (xpPill) xpPill.textContent = "\u2728 " + (+(rd("pb.game.xp") || 0)) + " XP";
     var muteBtn = $("muteBtn");
@@ -233,10 +248,32 @@
       : "Tim berebut skor tertinggi.";
     $("penalty-row").hidden = S.wager;
   }
-  function applyDefaultGrade() {
-    var radio = document.querySelector('#setup input[name="grade"][value="' + defaultGrade + '"]');
+  function applyGradeAccessControl() {
+    var radios = document.querySelectorAll('#setup input[name="grade"]');
+    var note = $("grade-note");
+    if (!staffOk && lockedGrade) {
+      S.grade = lockedGrade;
+      radios.forEach(function (r) {
+        var isMine = r.value === lockedGrade;
+        r.checked = isMine;
+        r.disabled = !isMine;
+        var span = r.nextElementSibling;
+        if (span) {
+          var baseTxt = "Kelas " + r.value;
+          span.textContent = isMine ? baseTxt : "\ud83d\udd12 " + baseTxt;
+          span.title = isMine ? "Kelas akunmu aktif" : "Terkunci — khusus siswa Kelas " + r.value;
+        }
+      });
+      if (note) {
+        note.textContent = "\ud83d\udd12 Kelas terkunci otomatis sesuai akunmu (" + (playerKelas || "Kelas " + lockedGrade) + "). Tidak bisa berpindah ke kelas lain.";
+      }
+      return;
+    }
+    var radio = document.querySelector('#setup input[name="grade"][value="' + S.grade + '"]');
     if (radio) radio.checked = true;
-    S.grade = defaultGrade;
+    if (note) {
+      note.textContent = staffOk ? "Mode Guru/Admin: bebas memilih semua jenjang kelas (8, 10, 11, 12)." : "";
+    }
   }
   $("names").addEventListener("input", function (e) {
     var m = /^name-(\d)$/.exec(e.target.id || "");
@@ -246,7 +283,13 @@
   });
   $("setup").addEventListener("change", function (e) {
     var t = e.target;
-    if (t.name === "grade") S.grade = t.value;
+    if (t.name === "grade") {
+      if (lockedGrade && t.value !== lockedGrade) {
+        applyGradeAccessControl();
+        return;
+      }
+      S.grade = t.value;
+    }
     if (t.name === "mode") S.mode = t.value;
     if (t.name === "count") { S.count = +t.value; renderNames(); }
     if (t.name === "limit") S.limit = +t.value;
@@ -257,6 +300,8 @@
   });
   $("setup").addEventListener("submit", function (e) {
     e.preventDefault();
+    if (!staffOk && !studentOk) return;
+    if (lockedGrade) S.grade = lockedGrade;
     var teams = [];
     for (var i = 0; i < S.count; i++) {
       teams.push({ name: (S.names[i] || "").trim() || defName(i), score: 0, ok: 0, no: 0, conf: null });
@@ -269,6 +314,7 @@
     t.conf = { 1: { n: 0, ok: 0 }, 2: { n: 0, ok: 0 }, 3: { n: 0, ok: 0 } };
   }
   function startRound() {
+    if (lockedGrade) S.grade = lockedGrade;
     S.teams.forEach(resetTeam);
     S.used = {}; S.missed = {}; S.review = null; S.reviewNote = "";
     S.turn = 0; S.cur = null; S.syncedRound = false;
@@ -280,6 +326,7 @@
 
   /* ---------- Papan ---------- */
   function renderBoard() {
+    if (lockedGrade) S.grade = lockedGrade;
     $("b-grade").textContent = "Kelas " + S.grade;
     $("b-left").textContent = usedCount() + " dari " + target() + " soal dijawab";
 
@@ -625,8 +672,19 @@
   $("btn-again").addEventListener("click", startRound);
   $("btn-setup").addEventListener("click", function () { show("setup"); });
 
-  applyDefaultGrade();
   syncPortalChrome();
-  renderNames();
-  updateSetupNotes();
+  if (!staffOk && !studentOk) {
+    show("locked");
+  } else if (!staffOk && !lockedGrade) {
+    $("lock-title").textContent = "Kelas Akun Diperlukan";
+    $("lock-desc").textContent = "Akun siswa harus memiliki kelas terdaftar (VIII, X, XI, atau XII) agar soal terkunci otomatis ke jenjangmu.";
+    var cta = $("lock-cta");
+    if (cta) { cta.href = "/dashboard-murid.html"; cta.textContent = "Buka Dashboard Siswa \u2192"; }
+    show("locked");
+  } else {
+    applyGradeAccessControl();
+    renderNames();
+    updateSetupNotes();
+    show("setup");
+  }
 })();

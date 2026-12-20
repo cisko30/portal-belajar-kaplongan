@@ -2511,32 +2511,77 @@
       }
     ];
 
+    function escLockText(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getStudentLockedTier() {
+      const auth = getPortalAuth();
+      if (!auth || !auth.loggedIn || auth.isStaff) return null;
+      let cls = '';
+      try { cls = JSON.parse(localStorage.getItem('pb.murid.myClass') || '""') || ''; }
+      catch (_) { cls = localStorage.getItem('pb.murid.myClass') || ''; }
+      const raw = String(cls || '').trim().toUpperCase().replace(/^KELAS[\s.:_-]*/i, '');
+      const tok = raw ? raw.split(/[\s._-]+/)[0] : '';
+      let tier = '';
+      if (/^(XII(?![IVX])|12(?![0-9]))/.test(tok)) tier = 'XII';
+      else if (/^(XI(?![IVX])|11(?![0-9]))/.test(tok)) tier = 'XI';
+      else if (/^(VIII(?![IVX])|8(?![0-9]))/.test(tok)) tier = 'VIII';
+      else if (/^(X(?![IVX])|10(?![0-9]))/.test(tok)) tier = 'X';
+      if (!tier) return null;
+      return { cls: String(cls).trim(), jid: tier === 'VIII' ? 'smp' : 'sma', tier };
+    }
+
     function renderJenjang() {
       const g = document.getElementById('jenjangGrid'); if (!g) return;
-      g.innerHTML = JENJANG_CATALOG.map(j => `
-    <div class="jcard ${j.cls}" onclick="openMv('${j.id}')">
-      <div class="jcard-badge">${j.badge}</div>
+      const lock = getStudentLockedTier();
+      g.innerHTML = JENJANG_CATALOG.map(j => {
+        const lockedOut = !!(lock && j.id !== lock.jid);
+        const visibleTopics = (lock && !lockedOut) ? j.topics.filter(t => t.kelas === lock.tier) : j.topics;
+        const clickHandler = `openMv('${j.id}')`;
+        const cardStyle = lockedOut ? ' style="opacity:.55;cursor:not-allowed;filter:grayscale(.2)"' : '';
+        const lockBadge = lockedOut
+          ? ' · 🔒 Terkunci'
+          : (lock ? ` · 🔒 Kelas ${escLockText(lock.tier)}` : '');
+        const subtitle = lockedOut
+          ? `Terkunci otomatis — akunmu terdaftar di Kelas ${escLockText(lock.cls || lock.tier)}.`
+          : j.subtitle;
+        const chipsHtml = lockedOut
+          ? `<span class="jchip" onclick="event.stopPropagation();${clickHandler}">🔒 Khusus ${escLockText(j.badge)}</span>`
+          : visibleTopics.slice(0, 5).map(t => `<span class="jchip" onclick="event.stopPropagation();openMv('${j.id}','${t.name.replace(/'/g, "\\'")}')">${t.name}</span>`).join('');
+        return `
+    <div class="jcard ${j.cls}"${cardStyle} onclick="${clickHandler}">
+      <div class="jcard-badge">${j.badge}${lockBadge}</div>
       <div class="jcard-ico">${j.ico}</div>
       <div>
         <div class="jcard-title">${j.title}</div>
-        <div style="font-size:13px;opacity:.9;margin-top:6px">${j.subtitle}</div>
-        <div class="jcard-chips">
-          ${j.topics.slice(0, 5).map(t => `<span class="jchip" onclick="event.stopPropagation();openMv('${j.id}','${t.name.replace(/'/g, "\\'")}')">${t.name}</span>`).join('')}
-        </div>
+        <div style="font-size:13px;opacity:.9;margin-top:6px">${subtitle}</div>
+        <div class="jcard-chips">${chipsHtml}</div>
       </div>
-      <div class="jcard-arrow">›</div>
-    </div>`).join('');
+      <div class="jcard-arrow">${lockedOut ? '🔒' : '›'}</div>
+    </div>`;
+      }).join('');
     }
+    window.addEventListener('storage', () => renderJenjang());
 
     function openMv(jid, focusTopic) {
       const j = JENJANG_CATALOG.find(x => x.id === jid); if (!j) return;
-      document.getElementById('mvEye').textContent = j.badge + ' · Materi Pembelajaran';
+      const lock = getStudentLockedTier();
+      if (lock && j.id !== lock.jid) {
+        alert('🔒 Akunmu terdaftar di Kelas ' + (lock.cls || lock.tier) + '. Materi jenjang lain terkunci otomatis sesuai akunmu.');
+        return;
+      }
+      document.getElementById('mvEye').textContent = j.badge + (lock ? ' · 🔒 Terkunci Kelas ' + lock.tier : ' · Materi Pembelajaran');
       document.getElementById('mvTitle').textContent = j.title;
       const body = document.getElementById('mvBody');
 
       // kelompokkan materi berdasarkan kelas
       const groups = {};
-      j.topics.forEach((t, i) => { if (!groups[t.kelas]) groups[t.kelas] = []; groups[t.kelas].push({ t, i }); });
+      j.topics.forEach((t, i) => {
+        if (lock && t.kelas !== lock.tier) return;
+        if (!groups[t.kelas]) groups[t.kelas] = [];
+        groups[t.kelas].push({ t, i });
+      });
       const kelasList = Object.keys(groups).sort((a, b) => {
         const na = parseInt(a.replace(/\D/g, '')) || 0, nb = parseInt(b.replace(/\D/g, '')) || 0;
         return na - nb;
@@ -2568,16 +2613,23 @@
       ${items.map(({ t, i }) => topicHtml(t, i)).join('')}
     </div>`;
 
-      const filters = ['Semua', ...kelasList.map(k => 'Kelas ' + k)];
+      const filters = lock ? [] : ['Semua', ...kelasList.map(k => 'Kelas ' + k)];
+      const filterBarHtml = lock
+        ? `<span class="mfbtn on" style="cursor:default">🔒 Kelas ${escLockText(lock.tier)} (Terkunci Sesuai Akun)</span>`
+        : filters.map((f, idx) => `<button class="mfbtn ${idx === 0 ? 'on' : ''}" onclick="filterKelas(this,'${f.replace('Kelas ', '').replace('Semua', 'all')}')">${f}</button>`).join('');
+      const footerCtaHtml = lock
+        ? `<div>Akunmu aktif di <b>Kelas ${escLockText(lock.cls || lock.tier)}</b>. Materi &amp; game otomatis mengikuti kelas akunmu.</div>
+      <button onclick="closeMv();location.href='/dashboard-murid.html'">Buka Dashboard</button>`
+        : `<div>Ingin mengerjakan tugas, quiz, dan mengumpulkan LKPD? <b>Masuk sebagai siswa</b> untuk akses penuh.</div>
+      <button onclick="closeMv();openLogin()">Masuk Sekarang</button>`;
       body.innerHTML = `<div class="mfilter">
-      ${filters.map((f, idx) => `<button class="mfbtn ${idx === 0 ? 'on' : ''}" onclick="filterKelas(this,'${f.replace('Kelas ', '').replace('Semua', 'all')}')">${f}</button>`).join('')}
+      ${filterBarHtml}
     </div>
     <div id="mgroupList">
       ${kelasList.map(k => groupHtml(k, groups[k])).join('')}
     </div>
     <div class="mv-login">
-      <div>Ingin mengerjakan tugas, quiz, dan mengumpulkan LKPD? <b>Masuk sebagai siswa</b> untuk akses penuh.</div>
-      <button onclick="closeMv();openLogin()">Masuk Sekarang</button>
+      ${footerCtaHtml}
     </div>`;
 
       document.getElementById('mvOverlay').classList.add('show');
@@ -2585,10 +2637,12 @@
     }
 
     function filterKelas(btn, key) {
+      const lock = getStudentLockedTier();
+      const targetKey = lock ? lock.tier : key;
       document.querySelectorAll('.mfilter .mfbtn').forEach(b => b.classList.remove('on'));
-      btn.classList.add('on');
+      if (btn) btn.classList.add('on');
       document.querySelectorAll('.mgroup').forEach(g => {
-        const show = key === 'all' || g.dataset.groupKelas === key;
+        const show = targetKey === 'all' || g.dataset.groupKelas === targetKey;
         g.style.display = show ? 'block' : 'none';
         if (!show) g.querySelectorAll('.mtopic').forEach(t => t.classList.remove('open'));
       });
