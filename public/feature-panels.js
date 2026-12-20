@@ -3915,7 +3915,7 @@
       const rd=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(_){return null}};
       const xp=+(rd('pb.game.xp')||0), ans=+(rd('pb.game.answered')||0), cor=+(rd('pb.game.correct')||0);
       const lv=Math.floor(Math.sqrt(xp/50))+1, acc=ans?Math.round(cor/ans*100):0;
-      const MODES=[['gold','💰 Gold Rush'],['balon','🎈 Balon Pecah'],['tikus','🔨 Pukul Tikus'],['roket','🚀 Balap Roket'],['cocok','🧩 Kartu Cocok'],['candy','🍬 Candy Quest'],['fish','🦈 Fishing Frenzy'],['cyber','💻 Cyber Hack'],['lightbot','🤖 Lightbot Isometric']];
+      const MODES=[['gold','💰 Gold Rush'],['balon','🎈 Balon Pecah'],['tikus','🔨 Pukul Tikus'],['roket','🚀 Balap Roket'],['cocok','🧩 Kartu Cocok'],['candy','🍬 Candy Quest'],['fish','🦈 Fishing Frenzy'],['cyber','💻 Cyber Hack'],['lightbot','🤖 Lightbot Koding'],['tantangan','🎯 Tantangan Poin']];
       b.innerHTML=`
       <div class="fp-grid c4" style="margin-bottom:14px">
         <div class="fp-stat"><div><div class="v">${lv}</div><div class="l">Level kamu</div></div>⭐</div>
