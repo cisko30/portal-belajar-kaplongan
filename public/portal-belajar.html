@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Belajar — SMA NU Kaplongan | Informatika & KKA</title>
+  <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#4f46e5">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -15,9 +16,10 @@
   <script>
     (function () {
       try {
-        if (localStorage.getItem('pb.theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-        }
+        var m = localStorage.getItem('pb.theme') === 'dark' ? 'dark' : 'light';
+        var cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) cs.content = m;
+        if (m === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
     })();
   </script>
@@ -33,6 +35,9 @@
     }
 
     :root {
+      color-scheme: light;
+      --sb-thumb: var(--bd2);
+      --sb-track: transparent;
       --p: #4f46e5;
       --p-light: #eef2ff;
       --p-mid: #c7d2fe;
@@ -57,7 +62,9 @@
       --eq: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    html[data-theme="dark"] {
+    html[data-theme="dark"],
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
       color-scheme: dark;
       --p: #818cf8;
       --p-light: rgba(99, 102, 241, .16);
@@ -95,13 +102,24 @@
       transition: background 200ms ease, color 200ms ease;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--sb-thumb) var(--sb-track);
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: var(--bd2);
-      border-radius: 99px
+    @supports not (scrollbar-color: auto) {
+      * {
+        scrollbar-width: auto;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--sb-thumb);
+        border-radius: 99px;
+      }
     }
 
     /* ── NAV ── */
@@ -166,7 +184,8 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 4px
+      gap: 4px;
+      scroll-target-group: auto
     }
 
     .nav-link {
@@ -182,7 +201,7 @@
     }
 
     .nav-link:hover,
-    .nav-link.active {
+    .nav-link:is(:target-current, .active) {
       background: var(--p-light);
       color: var(--p)
     }
@@ -1124,9 +1143,11 @@
       margin-bottom: 14px
     }
 
-    .finput:focus {
+    .finput:focus-visible {
       border-color: var(--p);
-      background: var(--surf)
+      background: var(--surf);
+      outline: 2px solid var(--p);
+      outline-offset: 2px;
     }
 
     .fcheck {
@@ -1469,6 +1490,10 @@
     <a href="#fitur" onclick="toggleMobileNav(false)">⚡ Ekosistem Fitur Portal</a>
     <a href="/game-quiz.html"
       onclick="toggleMobileNav(false);return requirePortalAccess('/game-quiz.html','Arena Game Quiz','siswa')">🕹️ Main Game Quiz 🔒</a>
+    <a href="/game-lightbot.html"
+      onclick="toggleMobileNav(false);return requirePortalAccess('/game-lightbot.html','Game Koding Lightbot','siswa')">🤖 Lightbot Isometric 🔒</a>
+    <a href="/game-tantangan-poin.html"
+      onclick="toggleMobileNav(false);return requirePortalAccess('/game-tantangan-poin.html','Game Tantangan Poin','siswa')">🎯 Tantangan Poin (1–75) 🔒</a>
     <a href="/dashboard-murid.html"
       onclick="toggleMobileNav(false);return requirePortalAccess('/dashboard-murid.html','Dashboard Siswa','siswa')">🎓 Dashboard Siswa 🔒</a>
     <a href="/dashboard-guru.html"
@@ -1479,7 +1504,7 @@
   </div>
 
   <!-- HERO -->
-  <section class="hero" id="beranda">
+  <section class="hero" id="beranda" tabindex="-1">
     <div class="hero-orb1"></div>
     <div class="hero-orb2"></div>
     <div class="hero-grid-bg"></div>
@@ -1571,7 +1596,7 @@
 
 
   <!-- MAPEL / JENJANG -->
-  <section class="mapel-sec" id="mapel">
+  <section class="mapel-sec" id="mapel" tabindex="-1">
     <div class="sec-inner">
       <div class="sec-eye">Materi per Jenjang</div>
       <h2 class="sec-title">Pilih Jenjang untuk Mulai Belajar</h2>
@@ -2003,7 +2028,7 @@
   </style>
 
   <!-- ARENA GAME QUIZ SHOWCASE -->
-  <section class="arena-sec" id="arena">
+  <section class="arena-sec" id="arena" tabindex="-1">
     <div class="sec-inner">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <div class="sec-eye" style="margin-bottom:0">🎮 Arena Game Interaktif</div>
@@ -2051,6 +2076,7 @@
         <a class="achip" href="/game-quiz.html" onclick="return requirePortalAccess('/game-quiz.html','Arena Cafe','siswa')">☕ Cafe</a>
         <a class="achip" href="/game-quiz.html" onclick="return requirePortalAccess('/game-quiz.html','Arena Racing','siswa')">🏁 Racing</a>
         <a class="achip" href="/game-lightbot.html" onclick="return requirePortalAccess('/game-lightbot.html','Game Koding Lightbot','siswa')" style="border-color:rgba(56,189,248,.65);background:rgba(14,165,233,.22)">🤖 Lightbot Coding ⭐</a>
+        <a class="achip" href="/game-tantangan-poin.html" onclick="return requirePortalAccess('/game-tantangan-poin.html','Game Tantangan Poin','siswa')" style="border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.22)">🎯 Tantangan Poin ⭐</a>
       </div>
 
       <div class="arena-cta">
@@ -2060,6 +2086,9 @@
         <a class="btn-ow" href="/game-lightbot.html"
           onclick="return requirePortalAccess('/game-lightbot.html','Game Koding Lightbot','siswa')"
           style="text-decoration:none">🤖 Main Lightbot Isometric</a>
+        <a class="btn-ow" href="/game-tantangan-poin.html"
+          onclick="return requirePortalAccess('/game-tantangan-poin.html','Game Tantangan Poin','siswa')"
+          style="text-decoration:none">🎯 Main Tantangan Poin</a>
         <a class="btn-ow" href="/game-quiz.html?kelola=1"
           onclick="return requirePortalAccess('/game-quiz.html?kelola=1','Kelola Paket Game Guru','guru')"
           style="text-decoration:none">⚙️ Kelola Paket Game Guru</a>
@@ -2068,7 +2097,7 @@
   </section>
 
   <!-- FITUR EKOSISTEM -->
-  <section class="fitur-sec" id="fitur">
+  <section class="fitur-sec" id="fitur" tabindex="-1">
     <div class="sec-inner">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <div class="sec-eye" style="margin-bottom:0">⚡ Ekosistem Terpadu</div>
@@ -2217,31 +2246,33 @@
           <div class="rs-lbl">Siswa</div>
         </div>
       </div>
-      <label class="flabel" id="idLabel">Email / NIS / NIP</label>
-      <input id="loginId" type="text" class="finput" placeholder="Masukkan email atau nomor induk">
-      <label class="flabel">Password</label>
-      <input id="loginPw" type="password" class="finput" placeholder="Masukkan password">
-      <div id="loginMsg"
-        style="display:none;margin-top:8px;padding:9px 11px;border-radius:8px;font-size:12.5px;font-weight:600"></div>
+      <form id="loginForm" onsubmit="event.preventDefault();doLogin();">
+        <label class="flabel" id="idLabel" for="loginId">Email / NIS / NIP</label>
+        <input id="loginId" name="username" type="text" class="finput" autocomplete="username" spellcheck="false" autocapitalize="none" enterkeyhint="next" placeholder="Masukkan email atau nomor induk">
+        <label class="flabel" for="loginPw">Password</label>
+        <input id="loginPw" name="password" type="password" class="finput" autocomplete="current-password" enterkeyhint="done" placeholder="Masukkan password">
+        <div id="loginMsg" role="status" aria-live="polite"
+          style="display:none;margin-top:8px;padding:9px 11px;border-radius:8px;font-size:12.5px;font-weight:600"></div>
 
-      <div class="fcheck">
-        <input type="checkbox" id="rm">
-        <label for="rm">Ingat saya selama 30 hari</label>
-      </div>
-      <button class="btn btn-primary" onclick="doLogin()"
-        style="width:100%;justify-content:center;padding:12px;font-size:14px;border-radius:10px">
-        Masuk ke Portal &rarr;
-      </button>
+        <div class="fcheck">
+          <input type="checkbox" id="rm">
+          <label for="rm">Ingat saya selama 30 hari</label>
+        </div>
+        <button type="submit" class="btn btn-primary"
+          style="width:100%;justify-content:center;padding:12px;font-size:14px;border-radius:10px">
+          Masuk ke Portal &rarr;
+        </button>
+      </form>
       <a class="forgotlnk" onclick="loginMsg('Hubungi Pak Cisko / Admin sekolah atau Guru pengampu untuk membuat atau mereset password akun NIS Anda.', 'info')">Lupa password? Hubungi administrator</a>
       <div id="stuChgPwWrap" style="display:none;margin-top:8px;text-align:center">
         <a class="forgotlnk" style="display:inline;color:#4f46e5;font-weight:700" onclick="toggleStuPwModal()">🔑 Ubah Password Akun Siswa</a>
         <div id="stuChgPwBox" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;text-align:left">
           <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:8px">🔑 Ganti Password Akun Siswa</div>
-          <input id="scpNis" type="text" class="finput" placeholder="NIS (Contoh: 1001)" style="margin-bottom:6px;padding:9px 11px;font-size:13px">
-          <input id="scpCur" type="password" class="finput" placeholder="Password saat ini" style="margin-bottom:6px;padding:9px 11px;font-size:13px">
-          <input id="scpNew" type="password" class="finput" placeholder="Password baru (min. 4 karakter)" style="margin-bottom:6px;padding:9px 11px;font-size:13px">
-          <input id="scpConf" type="password" class="finput" placeholder="Ulangi password baru" style="margin-bottom:8px;padding:9px 11px;font-size:13px">
-          <div id="scpMsg" style="display:none;margin-bottom:8px;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600"></div>
+          <input id="scpNis" type="text" class="finput" autocomplete="username" spellcheck="false" autocapitalize="none" enterkeyhint="next" aria-label="NIS Siswa" placeholder="NIS (Contoh: 1001)" style="margin-bottom:6px;padding:9px 11px;font-size:13px">
+          <input id="scpCur" type="password" class="finput" autocomplete="current-password" enterkeyhint="next" aria-label="Password saat ini" placeholder="Password saat ini" style="margin-bottom:6px;padding:9px 11px;font-size:13px">
+          <input id="scpNew" type="password" class="finput" autocomplete="new-password" enterkeyhint="next" aria-label="Password baru" placeholder="Password baru (min. 4 karakter)" style="margin-bottom:6px;padding:9px 11px;font-size:13px">
+          <input id="scpConf" type="password" class="finput" autocomplete="new-password" enterkeyhint="done" aria-label="Ulangi password baru" placeholder="Ulangi password baru" style="margin-bottom:8px;padding:9px 11px;font-size:13px">
+          <div id="scpMsg" role="status" aria-live="polite" style="display:none;margin-bottom:8px;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600"></div>
           <div style="display:flex;gap:8px">
             <button type="button" class="btn btn-primary" id="scpSubmitBtn" onclick="doStudentChangePw()" style="flex:1;justify-content:center;padding:9px 12px;font-size:13px;border-radius:9px">Simpan Password Baru</button>
             <button type="button" class="btn btn-ghost" onclick="toggleStuPwModal(false)" style="padding:9px 12px;font-size:12.5px;border-radius:9px">Batal</button>
@@ -2877,22 +2908,33 @@
     // Theme toggle synced with pb.theme across all dashboards
     function syncThemeBtn() {
       const btn = document.getElementById('themeToggle');
-      if (!btn) return;
       const dark = document.documentElement.dataset.theme === 'dark';
+      const cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = dark ? 'dark' : 'light';
+      if (!btn) return;
       btn.textContent = dark ? '☀️' : '🌙';
       btn.title = dark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
     }
-    function toggleTheme() {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    function applyThemeMode(next, persist) {
       if (next === 'dark') {
         document.documentElement.dataset.theme = 'dark';
       } else {
         delete document.documentElement.dataset.theme;
       }
-      try { localStorage.setItem('pb.theme', next); } catch (e) {}
+      if (persist !== false) {
+        try { localStorage.setItem('pb.theme', next); } catch (e) {}
+      }
       syncThemeBtn();
     }
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next, true);
+    }
     syncThemeBtn();
+    window.addEventListener('storage', e => {
+      if (e.key === 'pb.theme') applyThemeMode(e.newValue === 'dark' ? 'dark' : 'light', false);
+    });
 
     function toggleMobileNav(force) {
       const d = document.getElementById('mobDrawer');
@@ -2901,10 +2943,16 @@
       d.classList.toggle('show', show);
     }
 
-    // Enter shortcut in login modal
-    ['loginId', 'loginPw'].forEach(id => {
+    // Enter shortcut inside student password-change box (login form uses native submit)
+    ['scpNis', 'scpCur', 'scpNew', 'scpConf'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+      if (el) el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          if (e.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
+          doStudentChangePw();
+        }
+      });
     });
 
     // Hydrate Colab pill & live landing stats from Colab + localStorage fallback
@@ -2983,14 +3031,34 @@
       } catch (e) {}
     })();
 
-    // Scroll nav highlight
-    const secs = document.querySelectorAll('section[id]')
-    const links = document.querySelectorAll('.nav-link')
-    window.addEventListener('scroll', () => {
-      let cur = ''
-      secs.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id })
-      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur))
-    }, { passive: true })
+    // Scrollspy nav highlight: native CSS scroll-target-group/:target-current + IntersectionObserver fallback
+    const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+    if (CSS.supports('scroll-target-group: auto')) {
+      sectionLinks.forEach(l => l.classList.remove('active'));
+      const syncAriaCurrent = () => {
+        const cur = document.querySelector('.nav-links a[href^="#"]:target-current');
+        sectionLinks.forEach(l => l.setAttribute('aria-current', l === cur ? 'true' : 'false'));
+      };
+      syncAriaCurrent();
+      document.addEventListener('scrollend', syncAriaCurrent);
+    } else {
+      const secs = document.querySelectorAll('section[id]');
+      if (secs.length && 'IntersectionObserver' in window) {
+        const setCur = (id) => {
+          sectionLinks.forEach(l => {
+            const on = l.getAttribute('href') === '#' + id;
+            l.classList.toggle('active', on);
+            l.setAttribute('aria-current', on ? 'true' : 'false');
+          });
+        };
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && entry.target.id) setCur(entry.target.id);
+          });
+        }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+        secs.forEach(s => obs.observe(s));
+      }
+    }
   </script>
 </body>
 

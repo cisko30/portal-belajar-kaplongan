@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
   <title>Masuk & Daftar — Portal Belajar SMA NU Kaplongan</title>
   <meta name="theme-color" content="#4f46e5">
   <link rel="manifest" href="/manifest.json">
@@ -14,6 +15,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
+      color-scheme: light;
       --p: #4f46e5;
       --p-hover: #4338ca;
       --p-light: #eef2ff;
@@ -88,6 +90,9 @@
       text-align: center;
       font-size: 13.5px;
       font-weight: 600;
+      font-family: inherit;
+      background: transparent;
+      border: 0;
       color: var(--tx-sec);
       cursor: pointer;
       border-bottom: 2px solid transparent;
@@ -147,8 +152,12 @@
       background: #fff;
       transition: border-color .15s;
     }
+    .form-input:focus-visible, .form-select:focus-visible,
+    .auth-tab:focus-visible, .role-btn:focus-visible, .auth-btn:focus-visible {
+      outline: 2px solid var(--p);
+      outline-offset: 2px;
+    }
     .form-input:focus, .form-select:focus {
-      outline: none;
       border-color: var(--p);
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
@@ -259,30 +268,30 @@
       <p class="auth-subtitle">Informatika & Koding Kecerdasan Artifisial</p>
     </div>
 
-    <div class="auth-tabs">
-      <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Masuk</div>
-      <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Daftar Akun</div>
+    <div class="auth-tabs" role="tablist" aria-label="Mode akun">
+      <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true" onclick="switchTab('login')">Masuk</button>
+      <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" onclick="switchTab('register')">Daftar Akun</button>
     </div>
 
     <div class="auth-body">
-      <div class="role-selector">
-        <button type="button" class="role-btn active" data-role="siswa" onclick="setRole('siswa')">Siswa</button>
-        <button type="button" class="role-btn" data-role="guru" onclick="setRole('guru')">Guru</button>
-        <button type="button" class="role-btn" data-role="admin" onclick="setRole('admin')">Admin</button>
+      <div class="role-selector" role="group" aria-label="Pilih peran">
+        <button type="button" class="role-btn active" data-role="siswa" aria-pressed="true" onclick="setRole('siswa')">Siswa</button>
+        <button type="button" class="role-btn" data-role="guru" aria-pressed="false" onclick="setRole('guru')">Guru</button>
+        <button type="button" class="role-btn" data-role="admin" aria-pressed="false" onclick="setRole('admin')">Admin</button>
       </div>
 
-      <div id="authMsg" class="auth-msg"></div>
+      <div id="authMsg" class="auth-msg" role="status" aria-live="polite"></div>
 
       <!-- FORM LOGIN -->
       <form id="formLogin" onsubmit="handleLogin(event)">
         <div class="form-group" id="loginIdGroup">
-          <label class="form-label" id="lblLoginId">Email atau NIS</label>
-          <input type="text" id="loginEmail" class="form-input" placeholder="nama@email.com atau NIS" required>
+          <label class="form-label" id="lblLoginId" for="loginEmail">Email atau NIS</label>
+          <input type="text" id="loginEmail" name="username" class="form-input" autocomplete="username" spellcheck="false" autocapitalize="none" enterkeyhint="next" placeholder="nama@email.com atau NIS" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Password</label>
-          <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password" required>
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" name="password" class="form-input" autocomplete="current-password" enterkeyhint="done" placeholder="Masukkan password" required>
         </div>
 
         <button type="submit" id="btnSubmitLogin" class="auth-btn">Masuk ke Dashboard &rarr;</button>
@@ -291,29 +300,29 @@
       <!-- FORM REGISTER -->
       <form id="formRegister" class="hidden" onsubmit="handleRegister(event)">
         <div class="form-group">
-          <label class="form-label">Nama Lengkap</label>
-          <input type="text" id="regNama" class="form-input" placeholder="Contoh: Budi Santoso" required>
+          <label class="form-label" for="regNama">Nama Lengkap</label>
+          <input type="text" id="regNama" name="name" class="form-input" autocomplete="name" enterkeyhint="next" placeholder="Contoh: Budi Santoso" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Alamat Email</label>
-          <input type="email" id="regEmail" class="form-input" placeholder="nama@email.com" required>
+          <label class="form-label" for="regEmail">Alamat Email</label>
+          <input type="email" id="regEmail" name="email" class="form-input" inputmode="email" autocomplete="email" spellcheck="false" enterkeyhint="next" placeholder="nama@email.com" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Password (min. 6 karakter)</label>
-          <input type="password" id="regPassword" class="form-input" placeholder="Buat password akun" minlength="6" required>
+          <label class="form-label" for="regPassword">Password (min. 6 karakter)</label>
+          <input type="password" id="regPassword" name="new-password" class="form-input" autocomplete="new-password" enterkeyhint="next" placeholder="Buat password akun" minlength="6" required>
         </div>
 
         <!-- Student specific fields -->
         <div id="studentFields">
           <div class="form-group">
-            <label class="form-label">Nomor Induk Siswa (NIS)</label>
-            <input type="text" id="regNis" class="form-input" placeholder="Nomor NIS terdaftar">
+            <label class="form-label" for="regNis">Nomor Induk Siswa (NIS)</label>
+            <input type="text" id="regNis" name="nis" class="form-input" inputmode="numeric" spellcheck="false" enterkeyhint="next" placeholder="Nomor NIS terdaftar">
           </div>
 
           <div class="form-group">
-            <label class="form-label">Pilih Kelas</label>
+            <label class="form-label" for="regKelas">Pilih Kelas</label>
             <select id="regKelas" class="form-select">
               <optgroup label="SMP (KKA)">
                 <option value="VIII-A">VIII-A</option>
@@ -361,7 +370,9 @@
     function setRole(role) {
       currentRole = role;
       document.querySelectorAll('.role-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.role === role);
+        const active = b.dataset.role === role;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       const sf = document.getElementById('studentFields');
       if (sf) sf.classList.toggle('hidden', role !== 'siswa');
@@ -374,10 +385,15 @@
 
     function switchTab(mode) {
       currentMode = mode;
-      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
-      document.getElementById('formLogin').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('formRegister').classList.toggle('hidden', mode !== 'register');
+      const isLogin = mode === 'login';
+      const tl = document.getElementById('tabLogin');
+      const tr = document.getElementById('tabRegister');
+      tl.classList.toggle('active', isLogin);
+      tl.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+      tr.classList.toggle('active', !isLogin);
+      tr.setAttribute('aria-selected', !isLogin ? 'true' : 'false');
+      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formRegister').classList.toggle('hidden', isLogin);
       clearMsg();
     }
 

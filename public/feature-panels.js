@@ -9,19 +9,28 @@
 
   // ── inject styles (Polished UI/UX) ──
   const css = `
-  .fp-overlay{position:fixed;inset:0;background:rgba(15,23,42,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
-  .fp-overlay.open{display:flex}
-  .fp-modal{background:#fff;border-radius:20px;max-width:1120px;width:100%;box-shadow:0 25px 70px -10px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.04);overflow:hidden;animation:fpIn .22s cubic-bezier(0.16, 1, 0.3, 1)}
+  .fp-overlay{border:0;padding:0;margin:24px auto;background:#fff;border-radius:20px;max-width:min(1120px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 48px);box-shadow:0 25px 70px -10px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.04);overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,sans-serif;flex-direction:column}
+  .fp-overlay[open]{display:flex;animation:fpIn .22s cubic-bezier(0.16, 1, 0.3, 1)}
+  .fp-overlay:modal{overscroll-behavior:contain}
+  .fp-overlay::backdrop,.fp-subdlg::backdrop{background:rgba(15,23,42,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain}
+  .fp-subdlg{border:0;padding:var(--fp-sub-pad,18px);margin:auto;max-width:min(var(--fp-sub-maxw,560px),calc(100vw - 28px));width:100%;max-height:85dvh;overflow:auto;border-radius:14px;background:#fff;color:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.45);font-family:'Plus Jakarta Sans',system-ui,sans-serif;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+  .fp-subdlg:modal{overscroll-behavior:contain}
   @keyframes fpIn{from{transform:translateY(12px) scale(0.98);opacity:0}to{transform:none;opacity:1}}
-  .fp-head{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;border-bottom:1px solid #e2e8f0;background:linear-gradient(135deg,#f8fafc 0%,#eef2ff 100%)}
-  .fp-title{font-size:19px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:12px;letter-spacing:-0.02em}
+  @media(prefers-reduced-motion:reduce){.fp-overlay[open]{animation:none}}
+  .fp-head{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;border-bottom:1px solid #e2e8f0;background:linear-gradient(135deg,#f8fafc 0%,#eef2ff 100%);flex-shrink:0}
+  .fp-title{margin:0;font-size:19px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:12px;letter-spacing:-0.02em}
   .fp-title .fp-ico{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#4f46e5,#4338ca);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(79,70,229,.35)}
   .fp-sub{font-size:12.5px;color:#64748b;margin-top:3px;font-weight:500}
   .fp-close{width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid #e2e8f0;cursor:pointer;display:grid;place-items:center;font-size:19px;color:#64748b;transition:all .15s}
   .fp-close:hover{background:#f1f5f9;color:#0f172a;transform:scale(1.05)}
-  .fp-body{padding:24px 26px;max-height:calc(100vh - 160px);overflow-y:auto}
-  .fp-body::-webkit-scrollbar{width:7px}
-  .fp-body::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+  .fp-close:focus-visible,.fp-btn:focus-visible,.fp-input:focus-visible,.fp-select:focus-visible,.fp-textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
+  .fp-body,.fp-mpick-list{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+  @supports not (scrollbar-color: auto){
+    .fp-body,.fp-mpick-list,.fp-subdlg{scrollbar-width:auto}
+    .fp-body::-webkit-scrollbar,.fp-mpick-list::-webkit-scrollbar,.fp-subdlg::-webkit-scrollbar{width:7px;height:7px}
+    .fp-body::-webkit-scrollbar-thumb,.fp-mpick-list::-webkit-scrollbar-thumb,.fp-subdlg::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+  }
+  .fp-body{padding:24px 26px;flex:1;overflow-y:auto}
   .fp-grid{display:grid;gap:16px}
   .fp-grid.c2{grid-template-columns:repeat(2,1fr)}
   .fp-grid.c3{grid-template-columns:repeat(3,1fr)}
@@ -80,7 +89,9 @@
   .fp-mpick-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:210px;overflow-y:auto}
   [data-theme="dark"] .fp-mpick-pop{background:#1e293b;border-color:#475569;color:#f8fafc}
   [data-theme="dark"] .fp-mpick-pre{border-color:#334155}
-  [data-theme="dark"] .fp-modal{background:#0f172a;color:#e2e8f0;box-shadow:0 25px 70px -10px rgba(0,0,0,.7),0 0 0 1px rgba(148,163,184,.15)}
+  [data-theme="dark"] .fp-modal,[data-theme="dark"] .fp-subdlg{background:#0f172a;color:#e2e8f0;box-shadow:0 25px 70px -10px rgba(0,0,0,.7),0 0 0 1px rgba(148,163,184,.15)}
+  [data-theme="dark"] .fp-subdlg{border:1px solid #334155}
+  [data-theme="dark"] .fp-body,[data-theme="dark"] .fp-mpick-list,[data-theme="dark"] .fp-subdlg{scrollbar-color:#475569 transparent}
   [data-theme="dark"] .fp-head{background:linear-gradient(135deg,#1e293b 0%,#1e1b4b 100%);border-color:#334155}
   [data-theme="dark"] .fp-title,[data-theme="dark"] .fp-card h4,[data-theme="dark"] .fp-item .t{color:#f8fafc}
   [data-theme="dark"] .fp-sub,[data-theme="dark"] .fp-card p,[data-theme="dark"] .fp-item .m,[data-theme="dark"] .fp-stat .l,[data-theme="dark"] .fp-label{color:#94a3b8}
@@ -96,22 +107,52 @@
   `;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
-  // ── overlay skeleton ──
-  const overlay = document.createElement('div');
-  overlay.className = 'fp-overlay';
-  overlay.innerHTML = `<div class="fp-modal" role="dialog" aria-modal="true">
-    <div class="fp-head">
+  // ── shared dialog helpers & overlay skeleton ──
+  function bindDialogLightDismiss(dlg, onDismiss){
+    if(!dlg || ('closedBy' in HTMLDialogElement.prototype)) return;
+    const outside = e => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', e => { pressedOutside = outside(e); });
+    dlg.addEventListener('pointerup', e => {
+      if(pressedOutside && outside(e)) (onDismiss ? onDismiss() : (typeof dlg.close==='function' && dlg.open ? dlg.close() : dlg.remove()));
+      pressedOutside = false;
+    });
+  }
+  function createSubDialog(opts){
+    const o = opts || {};
+    const w = document.createElement('dialog');
+    w.className = 'fp-subdlg';
+    w.setAttribute('closedby', o.closedBy || 'any');
+    if(o.maxWidth) w.style.setProperty('--fp-sub-maxw', o.maxWidth);
+    if(o.padding) w.style.setProperty('--fp-sub-pad', o.padding);
+    bindDialogLightDismiss(w, ()=>{ if(typeof w.close==='function' && w.open) w.close(); else w.remove(); });
+    w.addEventListener('close', ()=>{ w.remove(); if(typeof o.onClose==='function') o.onClose(); });
+    document.body.appendChild(w);
+    return {
+      el: w,
+      show(){ if(typeof w.showModal==='function'){ if(!w.open) w.showModal(); } else { w.setAttribute('open',''); } },
+      close(){ if(typeof w.close==='function' && w.open){ w.close(); } else { w.remove(); if(typeof o.onClose==='function') o.onClose(); } }
+    };
+  }
+
+  const overlay = document.createElement('dialog');
+  overlay.className = 'fp-overlay fp-modal';
+  overlay.setAttribute('closedby', 'any');
+  overlay.setAttribute('aria-labelledby', 'fpT');
+  overlay.innerHTML = `<div class="fp-head">
       <div>
-        <div class="fp-title"><span class="fp-ico" id="fpIco">•</span><span id="fpT">Judul</span></div>
+        <h1 class="fp-title"><span class="fp-ico" id="fpIco">•</span><span id="fpT">Judul</span></h1>
         <div class="fp-sub" id="fpS"></div>
       </div>
-      <button class="fp-close" aria-label="Tutup">×</button>
+      <button type="button" class="fp-close" aria-label="Tutup">×</button>
     </div>
-    <div class="fp-body" id="fpB"></div>
-  </div>`;
+    <div class="fp-body" id="fpB"></div>`;
   document.body.appendChild(overlay);
+  bindDialogLightDismiss(overlay, ()=>close());
   overlay.addEventListener('click', e => {
-    if(e.target===overlay){ close(); return; }
     const btn = e.target.closest('.fp-mpick-btn');
     if(btn){
       const wrap = btn.closest('.fp-mpick');
@@ -151,8 +192,8 @@
   overlay.addEventListener('change', e => {
     if(e.target.matches('.fp-mpick-list input[type="checkbox"]')) syncMultiPick(e.target.closest('.fp-mpick'));
   });
-  overlay.querySelector('.fp-close').addEventListener('click', close);
-  document.addEventListener('keydown', e => { if(e.key==='Escape') close(); });
+  overlay.querySelector('.fp-close').addEventListener('click', ()=>close());
+  overlay.addEventListener('close', ()=>{ overlay.classList.remove('open'); _currentFeat=null; emitSync(); });
 
   const STAFF_ONLY_FEATS = new Set(['akun','bank','absensi','progres','laporan','modul','pengaturan']);
   let _currentFeat=null;
@@ -168,11 +209,17 @@
     document.getElementById('fpIco').textContent = def.ico || '★';
     document.getElementById('fpT').textContent = def.title;
     document.getElementById('fpS').textContent = def.sub || '';
-    document.getElementById('fpB').innerHTML = '';
+    const bodyEl = document.getElementById('fpB');
+    bodyEl.replaceChildren();
     overlay.classList.add('open');
-    def.render(document.getElementById('fpB'));
+    if(typeof overlay.showModal==='function'){ if(!overlay.open) overlay.showModal(); }
+    else overlay.setAttribute('open','');
+    def.render(bodyEl);
   }
-  function close(){ overlay.classList.remove('open'); _currentFeat=null; emitSync(); }
+  function close(){
+    if(typeof overlay.close==='function' && overlay.open){ overlay.close(); return; }
+    overlay.classList.remove('open'); overlay.removeAttribute('open'); _currentFeat=null; emitSync();
+  }
   try{ window.__fpOpen = open; window.__fpClose = close; window.__fpSync = () => Promise.all([SharedCatalog.pull(), Activity.pull()]).then(emitSync); window.__fpToggleNotif = (el) => { if(typeof StudentNotifs!=='undefined' && StudentNotifs.toggle) StudentNotifs.toggle(el); else open('nilai'); }; }catch(_){}
   // Live-sync: kalau guru update di tab lain, panel terbuka ikut refresh
   window.addEventListener('storage', e=>{
@@ -569,7 +616,10 @@
       try{
         if(!this._toastEl){
           const t=document.createElement('div');
-          t.style.cssText='position:fixed;top:16px;right:16px;z-index:20000;max-width:340px;padding:12px 14px;border-radius:10px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none';
+          t.setAttribute('role','status');
+          t.setAttribute('aria-live','polite');
+          if('showPopover' in t) t.setAttribute('popover','manual');
+          t.style.cssText='position:fixed;top:16px;right:16px;left:auto;bottom:auto;margin:0;z-index:20000;max-width:340px;padding:12px 14px;border-radius:10px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none';
           document.body.appendChild(t); this._toastEl=t;
         }
         const t=this._toastEl;
@@ -577,7 +627,11 @@
         t.style.color      = type==='err' ? '#991b1b' : '#1e40af';
         t.style.border     = '1px solid '+(type==='err'?'#fecaca':'#bfdbfe');
         t.textContent = msg; t.style.display='block';
-        clearTimeout(this._toastT); this._toastT=setTimeout(()=>{t.style.display='none';},4200);
+        if(typeof t.showPopover==='function'){ try{ t.showPopover(); }catch(_){} }
+        clearTimeout(this._toastT); this._toastT=setTimeout(()=>{
+          if(typeof t.hidePopover==='function'){ try{ t.hidePopover(); }catch(_){} }
+          t.style.display='none';
+        },4200);
       }catch(_){}
     },
     audit(kind, detail){
@@ -2043,8 +2097,8 @@
 
   // ── viewer inline (materi / lampiran / preview kiriman siswa) ──
   function openViewer(title, {link, file, text}){
-    const wrap=document.createElement('div');
-    wrap.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px';
+    const dlg = createSubDialog({ maxWidth: '1000px', padding: '16px' });
+    const wrap = dlg.el;
     const isDrive = !!(file && file.drive);
     const isFbFile = !!(file && (file.firebaseFile || String(file.data||'').startsWith('pbfile://') || String(link||'').startsWith('pbfile://')));
     const isHtml = isHtmlFile(file);
@@ -2068,18 +2122,15 @@
     } else {
       body += buildPreviewNode(src);
     }
-    const isDark = document.documentElement.dataset.theme==='dark';
-    wrap.innerHTML=`<div style="background:${isDark?'#111827':'#fff'};color:${isDark?'#f1f5f9':'#0f172a'};border:1px solid ${isDark?'#334155':'#e2e8f0'};border-radius:14px;padding:16px;max-width:1000px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.45)">
+    wrap.innerHTML=`<div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <h3 style="margin:0;font-size:16px">${esc(title)}${isFbFile?' <span class="fp-badge info" style="font-size:10px">🔥 Firebase</span>':(isDrive?' <span class="fp-badge info" style="font-size:10px">Drive</span>':'')}${file&&file.compressed?' <span class="fp-badge ok" style="font-size:10px">Terkompresi</span>':''}</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${file&&dlHref?`<a class="fp-btn sm" id="vDlBtn" href="${esc(dlHref)}" ${dlAttrs(file)}>⬇️ Unduh</a>`:''}
           ${(link||src)&&!String(link||src).startsWith('data:')&&!String(link||src).startsWith('pbfile://')?`<a class="fp-btn sm ghost" id="vTabBtn" href="${esc(link||src)}" target="_blank" rel="noopener">Buka Tab Baru</a>`:''}
-          <button class="fp-btn sm danger" id="vClose">Tutup</button>
+          <form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm danger" id="vClose">Tutup</button></form>
         </div></div>${body}</div>`;
-    document.body.appendChild(wrap);
-    wrap.querySelector('#vClose').onclick=()=>wrap.remove();
-    wrap.onclick=(e)=>{if(e.target===wrap) wrap.remove();};
+    dlg.show();
     if(isFbFile && String(src||'').startsWith('pbfile://') && window.colabDb && window.colabDb.files && window.colabDb.files.resolveBlobUrl){
       window.colabDb.files.resolveBlobUrl(src).then((blobUrl)=>{
         const host = wrap.querySelector('#vFbHost');
@@ -2184,7 +2235,7 @@
           b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{
             const i=+x.dataset.v; const sm=subs()[i]||[];
             if(!sm.length) return alert('Belum ada pengumpulan.');
-            const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
+            const dlg = createSubDialog({ maxWidth: '1100px' }); const w = dlg.el;
             const renderRows=()=>sm.map((s,j)=>`<tr>
               <td>${esc(s.nama||'-')}${s.kode?`<div style="font-size:10px;color:#64748b">${esc(s.kode)}</div>`:''}</td><td>${esc(s.kelas||'-')}</td><td>${esc(s.ts||'')}${s.terlambat?' <span class="fp-badge warn">Terlambat</span>':''}</td>
               <td style="max-width:220px">${esc(s.jawaban||'-').slice(0,140)}</td>
@@ -2196,11 +2247,11 @@
                 <button class="fp-btn sm" data-sv="${j}">Simpan</button>
                 <button class="fp-btn sm ghost" data-rv="${j}">Revisi</button>
               </td></tr>`).join('');
-            w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px;max-width:1100px;width:100%;max-height:85vh;overflow:auto">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Penilaian: ${esc(list[i].j)}</h3><button class="fp-btn sm danger" id="xC">Tutup</button></div>
+            w.innerHTML=`<div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Penilaian: ${esc(list[i].j)}</h3><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm danger" id="xC">Tutup</button></form></div>
               <div style="font-size:12px;color:#64748b;margin-bottom:8px">Isi nilai (0–100) & catatan, lalu tekan <b>Simpan</b> untuk menandai selesai, atau <b>Revisi</b> untuk minta perbaikan.</div>
               <table class="fp-table" id="gTbl"><thead><tr><th>Nama</th><th>Kelas</th><th>Waktu</th><th>Jawaban</th><th>File</th><th>Nilai</th><th>Catatan</th><th>Status</th><th></th></tr></thead><tbody>${renderRows()}</tbody></table></div>`;
-            document.body.appendChild(w); w.querySelector('#xC').onclick=()=>w.remove();
+            dlg.show();
             const rerender=()=>{w.querySelector('#gTbl tbody').innerHTML=renderRows();bindRow();};
             const commit=(j,status)=>{
               const nv=+w.querySelector(`[data-n="${j}"]`).value; const cv=w.querySelector(`[data-c="${j}"]`).value.trim();
@@ -2247,15 +2298,15 @@
           b.querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{
             const i=+x.dataset.sub; const t=list[i];
             if(!Guard.assert(t,{label:'tugas'})) return;
-            const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
-            w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px;max-width:520px;width:100%">
+            const dlg = createSubDialog({ maxWidth: '520px' }); const w = dlg.el;
+            w.innerHTML=`<div>
               <h3 style="margin:0 0 10px">Kerjakan: ${esc(t.j)}</h3>
               <input class="fp-input" id="sN" placeholder="Nama kamu" style="width:100%;margin-bottom:8px"/>
               <textarea class="fp-input" id="sJ" placeholder="Tulis jawaban..." style="width:100%;min-height:100px;resize:vertical;margin-bottom:8px"></textarea>
               <input type="file" id="sF" class="fp-input" style="width:100%;margin-bottom:8px"/>
               <div id="xStat" style="font-size:12px;color:#0369a1;margin-bottom:8px;min-height:16px"></div>
-              <div style="display:flex;gap:8px;justify-content:flex-end"><button class="fp-btn sm ghost" id="xC">Batal</button><button class="fp-btn sm" id="xS">Kirim</button></div></div>`;
-            document.body.appendChild(w); w.querySelector('#xC').onclick=()=>w.remove();
+              <div style="display:flex;gap:8px;justify-content:flex-end"><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm ghost" id="xC">Batal</button></form><button type="button" class="fp-btn sm" id="xS">Kirim</button></div></div>`;
+            dlg.show();
             w.querySelector('#xS').onclick=async()=>{
               const nama=w.querySelector('#sN').value.trim();
               const jawaban=w.querySelector('#sJ').value.trim();
@@ -2290,7 +2341,7 @@
               });
               send.disabled=false; cancel.disabled=false; send.textContent=prevTxt;
               if(!sent){ if(statEl){ statEl.style.color='#b91c1c'; statEl.textContent='⚠️ Gagal mengirim — silakan coba lagi.'; } return; }
-              w.remove(); draw();
+              dlg.close(); draw();
               alert(`✅ Tugas berhasil dikirim & tervalidasi!\n\nKode bukti: ${kode}\nWaktu: ${entry.ts}${telat?'\nStatus: Terlambat':''}\n\nSimpan kode ini sebagai bukti pengumpulan.`);
             };
           });
@@ -2387,7 +2438,7 @@
           b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{
             const i=+x.dataset.v; const sm=subs()[i]||[];
             if(!sm.length) return alert('Belum ada pengerjaan.');
-            const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
+            const dlg = createSubDialog({ maxWidth: '1100px' }); const w = dlg.el;
             const renderRows=()=>sm.map((s,j)=>`<tr>
               <td>${esc(s.nama||'-')}</td><td>${esc(s.kelas||'-')}</td><td>${esc(s.ts||'')}</td>
               <td style="max-width:220px">${esc(s.jawaban||'-').slice(0,140)}</td>
@@ -2397,11 +2448,11 @@
               <td>${s.status==='Selesai'?'<span class="fp-badge ok">Selesai</span>':s.status==='Revisi'?'<span class="fp-badge warn">Revisi</span>':'<span class="fp-badge info">Belum</span>'}</td>
               <td style="white-space:nowrap"><button class="fp-btn sm" data-sv="${j}">Simpan</button> <button class="fp-btn sm ghost" data-rv="${j}">Revisi</button></td>
             </tr>`).join('');
-            w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px;max-width:1100px;width:100%;max-height:85vh;overflow:auto">
-              <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Penilaian LKPD: ${esc(list[i].j)}</h3><button class="fp-btn sm danger" id="xC">Tutup</button></div>
+            w.innerHTML=`<div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Penilaian LKPD: ${esc(list[i].j)}</h3><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm danger" id="xC">Tutup</button></form></div>
               <div style="font-size:12px;color:#64748b;margin-bottom:8px">Isi nilai (0–100) & catatan, lalu <b>Simpan</b> untuk menandai selesai atau <b>Revisi</b> untuk minta perbaikan.</div>
               <table class="fp-table" id="gTbl"><thead><tr><th>Nama</th><th>Kelas</th><th>Waktu</th><th>Jawaban</th><th>File</th><th>Nilai</th><th>Catatan</th><th>Status</th><th></th></tr></thead><tbody>${renderRows()}</tbody></table></div>`;
-            document.body.appendChild(w); w.querySelector('#xC').onclick=()=>w.remove();
+            dlg.show();
             const rerender=()=>{w.querySelector('#gTbl tbody').innerHTML=renderRows();bindRow();};
             const commit=(j,status)=>{
               const nv=+w.querySelector(`[data-n="${j}"]`).value; const cv=w.querySelector(`[data-c="${j}"]`).value.trim();
@@ -2446,16 +2497,16 @@
           b.querySelectorAll('[data-do]').forEach(el=>el.onclick=()=>{
             const i=+el.dataset.do; const x=list[i];
             if(!Guard.assert(x,{label:'lkpd'})) return;
-            const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
-            w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px;max-width:520px;width:100%">
+            const dlg = createSubDialog({ maxWidth: '520px' }); const w = dlg.el;
+            w.innerHTML=`<div>
               <h3 style="margin:0 0 6px">${esc(x.j)}</h3>
               <div style="font-size:12px;color:#64748b;margin-bottom:10px">${esc(x.desc||'')}</div>
               <input class="fp-input" id="sN" placeholder="Nama kamu" style="width:100%;margin-bottom:8px"/>
               <textarea class="fp-input" id="sJ" placeholder="Isi jawaban LKPD..." style="width:100%;min-height:120px;margin-bottom:8px"></textarea>
               <input type="file" id="sF" class="fp-input" style="width:100%;margin-bottom:8px"/>
               <div id="xStat" style="font-size:12px;color:#0369a1;margin-bottom:8px;min-height:16px"></div>
-              <div style="display:flex;gap:8px;justify-content:flex-end"><button class="fp-btn sm ghost" id="xC">Batal</button><button class="fp-btn sm" id="xS">Kirim</button></div></div>`;
-            document.body.appendChild(w); w.querySelector('#xC').onclick=()=>w.remove();
+              <div style="display:flex;gap:8px;justify-content:flex-end"><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm ghost" id="xC">Batal</button></form><button type="button" class="fp-btn sm" id="xS">Kirim</button></div></div>`;
+            dlg.show();
             w.querySelector('#xS').onclick=async()=>{
               const jawaban=w.querySelector('#sJ').value.trim(); if(!jawaban) return alert('Isi jawaban.');
               const file=w.querySelector('#sF').files[0];
@@ -2476,7 +2527,7 @@
               });
               send.disabled=false; cancel.disabled=false; send.textContent=prevTxt;
               if(!sent){ if(statEl){ statEl.style.color='#b91c1c'; statEl.textContent='⚠️ Gagal mengirim — silakan coba lagi.'; } return; }
-              w.remove(); draw(); alert('LKPD terkirim ✓');
+              dlg.close(); draw(); alert('LKPD terkirim ✓');
             };
           });
         }
@@ -2592,21 +2643,21 @@
       /** Rekap nilai & status pengerjaan siswa untuk satu quiz (guru). */
       const lihatHasil=(qi)=>{
         const q=list[qi];
-        const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
-        document.body.appendChild(w);
+        const dlg = createSubDialog({ maxWidth: '680px', onClose: ()=>draw() });
+        const w = dlg.el;
         const render=(loading)=>{
-          const rows=hasil(q,qi).slice().sort((a,b2)=>(Number(b2.nilai)||0)-(Number(a.nilai)||0));
+          const rows=hasil(q,qi).toSorted((a,b2)=>(Number(b2.nilai)||0)-(Number(a.nilai)||0));
           const n=rows.length;
           const rata=n?Math.round(rows.reduce((a,s)=>a+(Number(s.nilai)||0),0)/n):0;
           const tertinggi=n?Math.max(...rows.map(s=>Number(s.nilai)||0)):0;
           const terendah=n?Math.min(...rows.map(s=>Number(s.nilai)||0)):0;
           const tuntas=rows.filter(s=>(Number(s.nilai)||0)>=75).length;
-          const stat=(l,v)=>`<div style="flex:1;min-width:96px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#64748b">${l}</div><div style="font-weight:700;font-size:16px">${v}</div></div>`;
-          w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px;max-width:680px;width:100%;max-height:85vh;overflow:auto">
+          const stat=(l,v)=>`<div style="flex:1;min-width:96px;background:#f8fafc;color:#0f172a;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#64748b">${l}</div><div style="font-weight:700;font-size:16px;font-variant-numeric:tabular-nums">${v}</div></div>`;
+          w.innerHTML=`<div>
             <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:10px">
               <div><h3 style="margin:0">Hasil Quiz: ${esc(q.j)}</h3>
                 <div style="font-size:12px;color:#64748b">${esc(q.k)} · ${q.soal.length} soal${loading?' · memuat...':''}</div></div>
-              <div style="display:flex;gap:6px"><button class="fp-btn sm ghost" id="xR">↻ Segarkan</button><button class="fp-btn sm danger" id="xC">Tutup</button></div>
+              <div style="display:flex;gap:6px"><button type="button" class="fp-btn sm ghost" id="xR">↻ Segarkan</button><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm danger" id="xC">Tutup</button></form></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
               ${stat('Mengerjakan',n)}${stat('Rata-rata',rata)}${stat('Tertinggi',tertinggi)}${stat('Terendah',n?terendah:0)}${stat('Tuntas (≥75)',tuntas+'/'+n)}
@@ -2622,9 +2673,9 @@
                 <td style="font-size:11px;color:#64748b">${esc(s.ts||'-')}</td></tr>`;
             }).join('')}</tbody></table>`
             :'<div class="fp-empty">Belum ada siswa yang mengerjakan quiz ini.</div>'}</div>`;
-          w.querySelector('#xC').onclick=()=>{w.remove();draw();};
           w.querySelector('#xR').onclick=()=>{render(true);Activity.pull().then(()=>render(false));};
         };
+        dlg.show();
         render(true);
         Activity.pull().then(()=>{ render(false); QuizAlerts.markSeen(qKey(q,qi)); });
         QuizAlerts.markSeen(qKey(q,qi));
@@ -2634,11 +2685,12 @@
 
       const editSoal=(qi)=>{
         const q=list[qi];
-        const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
+        const dlg = createSubDialog({ maxWidth: '620px', onClose: ()=>draw() });
+        const w = dlg.el;
         const render=()=>{
-          w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px;max-width:620px;width:100%;max-height:85vh;overflow:auto">
-            <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Soal: ${esc(q.j)}</h3><button class="fp-btn sm danger" id="xC">Tutup</button></div>
-            <div class="fp-list" style="margin-bottom:12px">${q.soal.map((s,i)=>`<div class="fp-item"><div style="flex:1"><div class="t">${i+1}. ${esc(s.q)}</div><div class="m">Jawaban: ${String.fromCharCode(65+s.a)}. ${esc(s.o[s.a])}</div></div><button class="fp-btn sm danger" data-x="${i}">Hapus</button></div>`).join('')||'<div class="fp-empty">Belum ada soal.</div>'}</div>
+          w.innerHTML=`<div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Soal: ${esc(q.j)}</h3><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn sm danger" id="xC">Tutup</button></form></div>
+            <div class="fp-list" style="margin-bottom:12px">${q.soal.map((s,i)=>`<div class="fp-item"><div style="flex:1"><div class="t">${i+1}. ${esc(s.q)}</div><div class="m">Jawaban: ${String.fromCharCode(65+s.a)}. ${esc(s.o[s.a])}</div></div><button type="button" class="fp-btn sm danger" data-x="${i}">Hapus</button></div>`).join('')||'<div class="fp-empty">Belum ada soal.</div>'}</div>
             <div style="padding:12px;background:#f8fafc;border-radius:10px">
               <input class="fp-input" id="nq" placeholder="Pertanyaan" style="width:100%;margin-bottom:6px"/>
               <input class="fp-input" id="o0" placeholder="Opsi A" style="width:100%;margin-bottom:4px"/>
@@ -2646,9 +2698,8 @@
               <input class="fp-input" id="o2" placeholder="Opsi C" style="width:100%;margin-bottom:4px"/>
               <input class="fp-input" id="o3" placeholder="Opsi D" style="width:100%;margin-bottom:6px"/>
               <div class="fp-row"><select class="fp-select" id="na" style="width:140px"><option value="0">Jawaban: A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
-              <button class="fp-btn sm" id="addQ">+ Tambah Soal</button></div>
+              <button type="button" class="fp-btn sm" id="addQ">+ Tambah Soal</button></div>
             </div></div>`;
-          w.querySelector('#xC').onclick=()=>{w.remove();draw();};
           w.querySelector('#addQ').onclick=()=>{
             const nq=w.querySelector('#nq').value.trim(); if(!nq) return;
             const o=[0,1,2,3].map(i=>w.querySelector('#o'+i).value.trim()); if(o.some(x=>!x)) return alert('Isi semua opsi');
@@ -2656,23 +2707,22 @@
           };
           w.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{q.soal.splice(+x.dataset.x,1);save();render();});
         };
-        document.body.appendChild(w); render();
+        dlg.show(); render();
       };
 
       const playQuiz=(qi)=>{
         const q=list[qi]; let idx=0,score=0;
-        const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px';
-        document.body.appendChild(w);
+        const dlg = createSubDialog({ maxWidth: '520px', padding: '20px', onClose: ()=>draw() });
+        const w = dlg.el;
         const render=()=>{
           if(idx>=q.soal.length){
             const all=scores(); all[qi]=score; saveScore(all);
             const nilai=q.soal.length?Math.round(score/q.soal.length*100):0;
             const nama=(localStorage.getItem('pb.murid.nama')||'').trim();
-            w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:24px;max-width:420px;width:100%;text-align:center"><div style="font-size:52px">🎯</div><h3 style="margin:12px 0 6px">Skor: ${score}/${q.soal.length} · Nilai ${nilai}</h3><p style="color:#64748b">${score===q.soal.length?'Sempurna!':'Terus berlatih!'}</p>
+            w.innerHTML=`<div style="text-align:center"><div style="font-size:52px">🎯</div><h3 style="margin:12px 0 6px">Skor: ${score}/${q.soal.length} · Nilai ${nilai}</h3><p style="color:#64748b">${score===q.soal.length?'Sempurna!':'Terus berlatih!'}</p>
               <input class="fp-input" id="qN" placeholder="Nama kamu" value="${esc(nama)}" style="width:100%;margin-bottom:10px"/>
-              <div style="display:flex;gap:8px;justify-content:center"><button class="fp-btn ghost" id="xC">Tutup</button><button class="fp-btn" id="xS">Kirim ke guru</button></div>
+              <div style="display:flex;gap:8px;justify-content:center"><form method="dialog" style="display:inline-flex;margin:0"><button type="submit" class="fp-btn ghost" id="xC">Tutup</button></form><button type="button" class="fp-btn" id="xS">Kirim ke guru</button></div>
               <div id="qMsg" style="font-size:12px;color:#64748b;margin-top:8px"></div></div>`;
-            w.querySelector('#xC').onclick=()=>{w.remove();draw();};
             w.querySelector('#xS').onclick=async()=>{
               const nm=w.querySelector('#qN').value.trim()||'Siswa';
               localStorage.setItem('pb.murid.nama',nm);
@@ -2684,13 +2734,13 @@
             return;
           }
           const s=q.soal[idx];
-          w.innerHTML=`<div style="background:#fff;border-radius:14px;padding:20px;max-width:520px;width:100%">
+          w.innerHTML=`<div>
             <div style="font-size:12px;color:#64748b;margin-bottom:6px">Soal ${idx+1} dari ${q.soal.length}</div>
             <h3 style="margin:0 0 14px">${esc(s.q)}</h3>
-            <div class="fp-list">${s.o.map((o,i)=>`<button class="fp-item" style="cursor:pointer;text-align:left;font:inherit;width:100%" data-i="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}</div></div>`;
+            <div class="fp-list">${s.o.map((o,i)=>`<button type="button" class="fp-item" style="cursor:pointer;text-align:left;font:inherit;width:100%" data-i="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}</div></div>`;
           w.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(i===s.a)score++;el.style.background=i===s.a?'#dcfce7':'#fee2e2';setTimeout(()=>{idx++;render();},550);});
         };
-        render();
+        dlg.show(); render();
       };
       draw();
       // Guru selalu melihat pengerjaan terbaru; siswa cukup katalog + hasil miliknya.
@@ -2901,7 +2951,7 @@
         b.querySelectorAll('[data-grade]').forEach(x=>x.onclick=async()=>{const i=+x.dataset.grade,it=row.items[i],raw=b.querySelector('#rn'+i).value,n=+raw;if(!raw||n<0||n>100)return alert('Nilai harus 0–100');x.disabled=true;const saved=await Activity.grade(it.kind,it.key,it,{nilai:n,status:'Selesai',catatan:b.querySelector('#rc'+i).value,dinilaiPada:new Date().toISOString()});x.disabled=false;if(saved)renderResults(b);});
       });
     };
-    b.querySelector('#rClass').onchange=e=>{filter=e.target.value;b.querySelector('#rDetail').innerHTML='';draw();};
+    b.querySelector('#rClass').onchange=e=>{filter=e.target.value;b.querySelector('#rDetail').replaceChildren();draw();};
     b.querySelector('#rSearch').oninput=e=>{search=e.target.value;draw();};
     b.querySelector('#rRefresh').onclick=()=>renderResults(b);
     b.querySelector('#rExport').onclick=()=>{const cell=v=>'"'+String(v).replace(/^[=+@-]/,"'").replace(/"/g,'""')+'"';const csv='\ufeff'+[headers,...list().map(summary)].map(row=>row.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='rekap-hasil-'+filter+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -3045,10 +3095,10 @@
           <summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#334155">🔐 Ganti Password Admin &amp; Guru (Enkripsi PBKDF2-SHA256)</summary>
           <div style="display:grid;gap:10px;margin-top:10px">
             <p style="font-size:12px;color:#64748b;margin:0">Ubah password bawaan ke password rahasia pribadi Anda agar user Admin/Guru tidak dapat ditebak. Perubahan ini menyimpankan hash PBKDF2-SHA256 tersalt ke Firestore dan langsung menonaktifkan password lama.</p>
-            <div><label class="fp-label">Password Admin Saat Ini (Wajib)</label><input class="fp-input" type="password" id="secCurAdmin" placeholder="Masukkan password Admin saat ini"/></div>
+            <div><label class="fp-label" for="secCurAdmin">Password Admin Saat Ini (Wajib)</label><input class="fp-input" type="password" id="secCurAdmin" autocomplete="current-password" placeholder="Masukkan password Admin saat ini"/></div>
             <div class="fp-row" style="gap:8px;flex-wrap:wrap">
-              <div style="flex:1;min-width:180px"><label class="fp-label">Password Admin Baru (min. 6 karakter)</label><input class="fp-input" type="password" id="secNewAdmin" placeholder="Kosongkan jika tidak diubah"/></div>
-              <div style="flex:1;min-width:180px"><label class="fp-label">Password Guru Baru (min. 6 karakter)</label><input class="fp-input" type="password" id="secNewGuru" placeholder="Kosongkan jika tidak diubah"/></div>
+              <div style="flex:1;min-width:180px"><label class="fp-label" for="secNewAdmin">Password Admin Baru (min. 6 karakter)</label><input class="fp-input" type="password" id="secNewAdmin" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah"/></div>
+              <div style="flex:1;min-width:180px"><label class="fp-label" for="secNewGuru">Password Guru Baru (min. 6 karakter)</label><input class="fp-input" type="password" id="secNewGuru" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah"/></div>
             </div>
             <div class="fp-row" style="gap:8px;align-items:center">
               <button class="fp-btn sm" id="secSavePw" ${fbReady?'':'disabled'}>🔐 Simpan Password Baru</button>
@@ -3465,7 +3515,7 @@
         };
         const send=()=>{const i=b.querySelector('#ai'),v=i.value.trim();if(!v)return;add(v,'u');i.value='';setTimeout(()=>add(reply(v),'a'),320);};
         b.querySelector('#asend').onclick=send;
-        b.querySelector('#ai').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+        b.querySelector('#ai').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.isComposing||e.keyCode===229)return;e.preventDefault();send();}});
         b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{b.querySelector('#ai').value=x.dataset.p;send();});
         if(aiCust){
           const addB=b.querySelector('#aiAddP');
@@ -4000,7 +4050,8 @@
     const wrap = document.createElement('div');
     wrap.setAttribute('role','alert');
     wrap.setAttribute('aria-live','assertive');
-    wrap.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:100000;max-width:min(560px,92vw);background:#fff;border:1.5px solid #fecaca;border-left:6px solid #ef4444;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:16px 18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;animation:fpSlideDown .25s ease-out';
+    if('showPopover' in wrap) wrap.setAttribute('popover','manual');
+    wrap.style.cssText = 'position:fixed;top:20px;left:50%;right:auto;bottom:auto;margin:0;transform:translateX(-50%);z-index:100000;max-width:min(560px,92vw);background:#fff;border:1.5px solid #fecaca;border-left:6px solid #ef4444;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:16px 18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;animation:fpSlideDown .25s ease-out';
     wrap.innerHTML = `
       <style>@keyframes fpSlideDown{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}</style>
       <div style="display:flex;gap:12px;align-items:flex-start">
@@ -4019,6 +4070,7 @@
         <button id="fpAdX" aria-label="Tutup" style="background:transparent;border:0;font-size:20px;color:#94a3b8;cursor:pointer;line-height:1;padding:0 2px">×</button>
       </div>`;
     document.body.appendChild(wrap);
+    if(typeof wrap.showPopover==='function'){ try{ wrap.showPopover(); }catch(_){} }
     const clear = ()=>{
       try{
         const url = new URL(location.href);

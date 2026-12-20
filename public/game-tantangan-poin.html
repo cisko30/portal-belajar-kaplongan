@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e2638">
+  <title>Tantangan Poin — Portal Belajar SMA NU Kaplongan</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
+  <script src="/pwa-register.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/tantangan-poin/css/style.css">
+</head>
+<body>
+  <header class="portal-bar">
+    <nav class="portal-nav" aria-label="Navigasi Portal Belajar">
+      <a class="pbtn" href="/portal-belajar.html">🏠 Home</a>
+      <a class="pbtn" href="/game-quiz.html">← Arena</a>
+      <a class="pbtn" id="dashLink" href="/dashboard-murid.html">← Dashboard</a>
+    </nav>
+    <div class="portal-hud">
+      <span class="ppill" id="playerPill">🎮 Siap Bermain</span>
+      <span class="ppill xp" id="xpPill">✨ 0 XP</span>
+      <button type="button" class="pbtn" id="muteBtn" aria-label="Atur suara permainan" aria-pressed="false">🔊</button>
+    </div>
+  </header>
+
+  <main id="app" class="wrap">
+    <!-- Layar 1: pengaturan -->
+    <section id="screen-setup">
+      <div class="hero">
+        <h1>🎯 Tantangan Poin</h1>
+        <p class="lead">Pilih angka dari 1 sampai 75. Makin besar angkanya, makin sulit soalnya (Kelas 8, 10, 11, &amp; 12).</p>
+        <div class="ladder" aria-hidden="true">
+          <div class="tile-demo lv1">1</div><div class="tile-demo lv1">5</div><div class="tile-demo lv2">20</div>
+          <div class="tile-demo lv3">40</div><div class="tile-demo lv4">60</div><div class="tile-demo lv5">75</div>
+        </div>
+        <div class="ladder-labels" aria-hidden="true"><span>Mudah</span><span>Sulit</span></div>
+      </div>
+
+      <form id="setup" class="panel">
+        <fieldset>
+          <legend>Kelas</legend>
+          <div class="seg">
+            <label><input type="radio" name="grade" value="8" checked><span>Kelas 8</span></label>
+            <label><input type="radio" name="grade" value="10"><span>Kelas 10</span></label>
+            <label><input type="radio" name="grade" value="11"><span>Kelas 11</span></label>
+            <label><input type="radio" name="grade" value="12"><span>Kelas 12</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cara bermain</legend>
+          <div class="seg">
+            <label><input type="radio" name="mode" value="versus" checked><span>Bersaing</span></label>
+            <label><input type="radio" name="mode" value="coop"><span>Bersama melawan bos</span></label>
+          </div>
+          <p class="note" id="mode-note">Tim berebut skor tertinggi.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Jumlah tim</legend>
+          <div class="seg">
+            <label><input type="radio" name="count" value="1"><span>1 (main sendiri)</span></label>
+            <label><input type="radio" name="count" value="2" checked><span>2</span></label>
+            <label><input type="radio" name="count" value="3"><span>3</span></label>
+            <label><input type="radio" name="count" value="4"><span>4</span></label>
+          </div>
+          <div id="names" class="names"></div>
+          <p class="note">Tim bergiliran memilih angka. Nama boleh diganti.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Panjang permainan</legend>
+          <div class="seg">
+            <label><input type="radio" name="limit" value="15"><span>15 soal</span></label>
+            <label><input type="radio" name="limit" value="30" checked><span>30 soal</span></label>
+            <label><input type="radio" name="limit" value="75"><span>Semua 75 soal</span></label>
+          </div>
+          <p class="note">Permainan selesai setelah jumlah soal ini dijawab.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Waktu per soal</legend>
+          <div class="seg">
+            <label><input type="radio" name="base" value="20"><span>20 detik</span></label>
+            <label><input type="radio" name="base" value="30" checked><span>30 detik</span></label>
+            <label><input type="radio" name="base" value="45"><span>45 detik</span></label>
+            <label><input type="radio" name="base" value="0"><span>Tanpa waktu</span></label>
+          </div>
+          <p class="note">Soal dengan angka lebih besar mendapat tambahan waktu 5 detik per tingkat.</p>
+        </fieldset>
+
+        <label class="check" for="wager">
+          <input id="wager" type="checkbox">
+          <span>Taruhan keyakinan<small>Setelah memilih jawaban, siswa memilih Ragu, Cukup yakin, atau Yakin. Makin yakin, makin besar hadiahnya, tetapi salah juga lebih mahal.</small></span>
+        </label>
+
+        <label class="check" for="penalty" id="penalty-row">
+          <input id="penalty" type="checkbox">
+          <span>Poin berkurang kalau salah<small>Jawaban salah atau waktu habis mengurangi setengah dari poin soal (dibulatkan ke bawah).</small></span>
+        </label>
+
+        <div><button class="btn" type="submit">Mulai bermain</button></div>
+      </form>
+    </section>
+
+    <!-- Layar 2: papan angka -->
+    <section id="screen-board" hidden>
+      <div class="bar">
+        <h2 id="b-grade">Kelas 8</h2>
+        <span class="left" id="b-left"></span>
+      </div>
+      <div class="boss" id="boss" hidden>
+        <div class="boss-top"><span class="boss-name">Bos soal</span><span class="boss-num" id="boss-num"></span></div>
+        <div class="boss-bar" role="progressbar" aria-label="Skor kelas menuju target" id="boss-bar"><i id="boss-fill"></i></div>
+      </div>
+      <div class="score" id="score"></div>
+      <div class="rule">
+        <span>Angka kecil = soal mudah. Angka besar = soal sulit.</span>
+        <span class="scale" aria-hidden="true"><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><i class="lv5"></i></span>
+      </div>
+      <div id="grid"></div>
+      <div class="end-row"><button class="btn ghost small" id="btn-end" type="button">Akhiri permainan</button></div>
+    </section>
+
+    <!-- Layar 3: hasil -->
+    <section id="screen-result" class="result" hidden>
+      <h2 id="r-title" tabindex="-1">Hasil akhir</h2>
+      <p class="r-sub" id="r-sub" hidden></p>
+      <div class="sync-pill" id="syncPill" role="status" aria-live="polite" hidden></div>
+      <ol class="rank" id="rank"></ol>
+      <div class="calib" id="r-calib" hidden></div>
+      <div class="review-box" id="r-review" hidden>
+        <p id="r-review-text"></p>
+        <button class="btn" id="btn-review" type="button">Latihan soal yang salah</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btn-again" type="button">Main lagi</button>
+        <button class="btn ghost" id="btn-setup" type="button">Ubah pengaturan</button>
+        <a class="btn ghost" href="/game-quiz.html" style="text-decoration:none;display:inline-flex;align-items:center">← Kembali ke Arena</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Soal (native modal dialog Top Layer) -->
+  <dialog id="modal" class="overlay" closedby="none" aria-labelledby="q-text">
+    <div class="sheet">
+      <div class="q-meta">
+        <span class="chip" id="q-chip"></span>
+        <span class="q-team" id="q-team"></span>
+      </div>
+      <p class="q-diff" id="q-diff"></p>
+      <div class="timer-row" id="timer-row">
+        <div class="timer" aria-hidden="true"><i id="timer-bar"></i></div>
+        <span class="timer-text" id="timer-text"></span>
+      </div>
+      <h3 id="q-text" tabindex="-1"></h3>
+      <div class="opts" id="q-opts"></div>
+      <div class="wager" id="q-wager" role="group" aria-label="Seberapa yakin jawabanmu?" hidden>
+        <p class="wager-title">Seberapa yakin jawabanmu?</p>
+        <div class="wager-btns">
+          <button type="button" class="wbtn" data-lv="1"><b>Ragu</b><span id="wg1"></span></button>
+          <button type="button" class="wbtn" data-lv="2"><b>Cukup yakin</b><span id="wg2"></span></button>
+          <button type="button" class="wbtn" data-lv="3"><b>Yakin</b><span id="wg3"></span></button>
+        </div>
+      </div>
+      <div id="q-feedback" aria-live="polite"></div>
+      <div class="next-row">
+        <button class="btn ghost" id="q-quit" type="button" hidden>Selesai latihan</button>
+        <button class="btn" id="q-next" type="button" hidden>Lanjut</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/firebase-client.js"></script>
+  <script src="/colab-client.js"></script>
+  <script src="/tantangan-poin/js/data/kelas-8.js"></script>
+  <script src="/tantangan-poin/js/data/kelas-10.js"></script>
+  <script src="/tantangan-poin/js/data/kelas-11.js"></script>
+  <script src="/tantangan-poin/js/data/kelas-12.js"></script>
+  <script src="/tantangan-poin/js/data/penjelasan-8.js"></script>
+  <script src="/tantangan-poin/js/data/penjelasan-10.js"></script>
+  <script src="/tantangan-poin/js/data/penjelasan-11.js"></script>
+  <script src="/tantangan-poin/js/data/penjelasan-12.js"></script>
+  <script src="/tantangan-poin/js/app.js"></script>
+</body>
+</html>

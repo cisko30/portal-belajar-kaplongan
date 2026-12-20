@@ -351,7 +351,7 @@ async function joinLiveRoom(pin){
   },1800);
 }
 async function syncProgress(mode,points){
-  const diff={};['gold','balon','tikus','roket','cocok','candy','fish','cyber','petualangan','menara','roda','bos'].forEach(k=>diff[k]=DL(k));
+  const diff={};['gold','balon','tikus','roket','cocok','candy','fish','cyber','petualangan','menara','roda','bos','lightbot','tantangan'].forEach(k=>diff[k]=DL(k));
   const entry={userId:localStorage.getItem('pb.murid.nis')||nama+'|'+kelas,nama,kelas,xp:xp(),level:level(),diff,answered:ans(),correct:cor(),mode,points,quiz:quiz?.j||'',at:new Date().toISOString()};
   localStorage.setItem('pb.game.pending',JSON.stringify(entry));
   try{
@@ -380,7 +380,7 @@ function home(){
   </div></div>
   <div class="card" style="margin:18px 0"><h3 class="f" style="margin-top:0">1. Pilih paket soal</h3>
   ${QUIZZES.length?`<select id="qs">${QUIZZES.map((q,i)=>`<option value="${i}">${esc(q.j)} (${q.soal.length} soal)</option>`).join('')}</select>`:'<p>Belum ada quiz dari guru untuk kelasmu. Minta Pak/Bu guru mengirim quiz dulu ya 🙂</p>'}</div>
-  <h3 class="f">2. Pilih mode permainan (13 Arena Seru!)</h3>
+  <h3 class="f">2. Pilih mode permainan (14 Arena Seru!)</h3>
   <div class="grid">
    <div class="card mode" data-m="gold"><span class="mode-tag">Harta Karun</span><div class="ic">💰</div><h3 class="f">Gold Rush</h3><p>Jawab benar → buka peti harta! Rebut emas, combo beruntun, atau jackpot.</p></div>
    <div class="card mode" data-m="balon"><span class="mode-tag">Refleks Cepat</span><div class="ic">🎈</div><h3 class="f">Balon Pecah</h3><p>Pecahkan balon jawaban yang benar di langit cerah sebelum terbang. 60 detik!</p></div>
@@ -395,9 +395,10 @@ function home(){
    <div class="card mode" data-m="roda" style="border-color:#f472b666;background:linear-gradient(145deg,#831843,#4c1d95)"><span class="mode-tag">⭐ Baru · Game Show</span><div class="ic">🎡</div><h3 class="f">Roda Keberuntungan</h3><p>Putar roda hadiah raksasa! Jawab pertanyaan benar untuk memenangkan hadiah putaran.</p></div>
    <div class="card mode" data-m="bos" style="border-color:#fb923c66;background:linear-gradient(145deg,#7c2d12,#4c1d95)"><span class="mode-tag">⭐ Baru · RPG Duel</span><div class="ic">🐉</div><h3 class="f">Duel Bos Raksasa</h3><p>Hadapi Naga Algoritma! Tiap jawaban benar meluncurkan serangan kritik ke HP Bos.</p></div>
    <div class="card mode" data-m="lightbot" style="border-color:#38bdf8aa;background:linear-gradient(145deg,#0f766e,#1e3a8a)"><span class="mode-tag">⭐ Kelas 8–12 · 16 Level Koding</span><div class="ic">🤖</div><h3 class="f">Lightbot Isometric</h3><p>Program robot 3D isometrik untuk Kelas 8, 10, 11, &amp; 12! Seret blok, susun algoritma, PROC1 &amp; PROC2.</p></div>
+   <div class="card mode" data-m="tantangan" style="border-color:#f59e0baa;background:linear-gradient(145deg,#0e2638,#1a4260)"><span class="mode-tag">⭐ Kelas 8–12 · Papan 1–75</span><div class="ic">🎯</div><h3 class="f">Tantangan Poin</h3><p>Pilih poin 1–75 makin tinggi makin sulit! 300 soal Kelas 8–12, mode tim/bos, taruhan keyakinan &amp; pembahasan.</p></div>
   </div>
   <div class="card" style="margin-top:18px"><h3 class="f" style="margin-top:0">🏆 Papan Rekor Terbaik Kamu</h3><ul class="lb" style="list-style:none;padding:0;margin:0">${(rd('pb.game.scores')||[]).slice(0,6).map((s,idx)=>`<li><span>${['🥇','🥈','🥉'][idx]||'⭐'} <b>${esc(s.mode)}</b> · ${esc(s.quiz)}</span><b>${s.skor} poin</b></li>`).join('')||'<li>Belum ada rekor. Ayo mulai petualangan atau pilih arena favoritmu!</li>'}</ul></div>`;
-  app.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{if(m.dataset.m==='lightbot'){location.href='/game-lightbot.html';return;}if(!QUIZZES.length)return alert('Belum ada quiz.');quiz=QUIZZES[+$('#qs').value];GAMES[m.dataset.m]()});
+  app.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{if(m.dataset.m==='lightbot'){location.href='/game-lightbot.html';return;}if(m.dataset.m==='tantangan'){location.href='/game-tantangan-poin.html';return;}if(!QUIZZES.length)return alert('Belum ada quiz.');quiz=QUIZZES[+$('#qs').value];GAMES[m.dataset.m]()});
   app.querySelectorAll('.mode').forEach(m=>m.insertAdjacentHTML('beforeend',`<div style="font-size:12px;opacity:.8">Level ${DL(m.dataset.m)}/10 ${stars(m.dataset.m)}</div>`));
   const ljBtn=$('#liveJoinBtn');
   if(ljBtn) ljBtn.onclick=async()=>{const p=($('#livePinIn').value||'').trim();if(p.length<4)return alert('Masukkan 6 digit PIN room dari guru.');try{await joinLiveRoom(p);}catch(e){alert(e.message||'Gagal masuk ke room.');}};

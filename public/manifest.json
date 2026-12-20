@@ -30,6 +30,11 @@
       "url": "/game-quiz.html"
     },
     {
+      "name": "Tantangan Poin",
+      "short_name": "Tantangan",
+      "url": "/game-tantangan-poin.html"
+    },
+    {
       "name": "Dashboard Siswa",
       "short_name": "Siswa",
       "url": "/dashboard-murid.html"

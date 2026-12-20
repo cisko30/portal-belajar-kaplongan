@@ -1,5 +1,5 @@
 /* Service Worker — Portal Belajar SMA NU Kaplongan */
-const CACHE_NAME = 'pb-kaplongan-v18';
+const CACHE_NAME = 'pb-kaplongan-v20';
 const NETWORK_TIMEOUT_MS = 4000;
 const SHELL_ASSETS = [
   '/',
@@ -9,6 +9,17 @@ const SHELL_ASSETS = [
   '/dashboard-guru.html',
   '/game-quiz.html',
   '/game-lightbot.html',
+  '/game-tantangan-poin.html',
+  '/tantangan-poin/css/style.css',
+  '/tantangan-poin/js/app.js',
+  '/tantangan-poin/js/data/kelas-8.js',
+  '/tantangan-poin/js/data/kelas-10.js',
+  '/tantangan-poin/js/data/kelas-11.js',
+  '/tantangan-poin/js/data/kelas-12.js',
+  '/tantangan-poin/js/data/penjelasan-8.js',
+  '/tantangan-poin/js/data/penjelasan-10.js',
+  '/tantangan-poin/js/data/penjelasan-11.js',
+  '/tantangan-poin/js/data/penjelasan-12.js',
   '/firebase-client.js',
   '/colab-client.js',
   '/migrate.js',

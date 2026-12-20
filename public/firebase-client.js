@@ -46,7 +46,10 @@
     if (!txt.includes('{') && /^[A-Za-z0-9+/_=-]{20,}$/.test(txt)) {
       try {
         const b64 = txt.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (txt.length % 4)) % 4);
-        const decoded = decodeURIComponent(escape(atob(b64)));
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
         const obj = JSON.parse(decoded);
         if (isValidConfig(obj)) return obj;
       } catch (_) { }
@@ -75,8 +78,12 @@
 
   function encodeConfigToken(cfg) {
     const clean = pickConfigFields(cfg);
-    const jsonStr = JSON.stringify(clean);
-    return btoa(unescape(encodeURIComponent(jsonStr))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    const bytes = new TextEncoder().encode(JSON.stringify(clean));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
   }
 
   function canonClass(v) {
@@ -622,8 +629,12 @@
   }
 
   function cloneActivity(act) {
-    try { return JSON.parse(JSON.stringify(act || { tugas: {}, lkpd: {}, quiz: {}, absensi: {} })); }
-    catch (_) { return { tugas: {}, lkpd: {}, quiz: {}, absensi: {} }; }
+    const fallback = { tugas: {}, lkpd: {}, quiz: {}, absensi: {} };
+    try { return structuredClone(act || fallback); }
+    catch (_) {
+      try { return JSON.parse(JSON.stringify(act || fallback)); }
+      catch (_2) { return fallback; }
+    }
   }
 
   function mergeSubmissionIntoCache(jenis, itemKey, uid, entry) {

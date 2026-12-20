@@ -84,6 +84,14 @@
       background: #ecf0f1;
     }
 
+    .back-btn:focus-visible,
+    .tool-btn:focus-visible,
+    #level-controls button:focus-visible,
+    .cmd-btn:focus-visible {
+      outline: 2px solid #0284c7;
+      outline-offset: 2px;
+    }
+
     .player-pill {
       font-size: 12px;
       font-weight: 700;
@@ -1074,7 +1082,7 @@
         const arr = buffers[target];
         const max = MAX_SLOTS[target];
         if (cntEl) cntEl.textContent = `${arr.length}/${max}`;
-        container.innerHTML = '';
+        container.replaceChildren();
 
         for (let i = 0; i < max; i++) {
           const div = document.createElement('div');

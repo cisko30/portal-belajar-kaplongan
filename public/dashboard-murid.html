@@ -1,7 +1,20 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#4f46e5">
+<script>
+(function(){
+  try{
+    var m = localStorage.getItem('pb.theme') === 'dark' ? 'dark' : 'light';
+    var cs = document.querySelector('meta[name="color-scheme"]');
+    if(cs) cs.content = m;
+    if(m === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  }catch(_){}
+})();
+</script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -68,13 +81,14 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js" integrity="sha384-wHFvAtjmgnkA2PJcMsDaCgdipf7X7YV44X/igbLHpvGiq6T5/PvFKl93grpvtbQT" crossorigin="anonymous"></script>
 <script>document.addEventListener("DOMContentLoaded",()=>lucide.createIcons())</script>
 <!-- /skill:libraries -->
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dashboard Murid — Portal Belajar</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
+  color-scheme:light;
+  --sb-thumb:var(--bd2);
+  --sb-track:transparent;
   --p:oklch(51% 0.23 262);
   --p2:oklch(42% 0.2 262);
   --pl:oklch(94% 0.04 262);
@@ -100,7 +114,9 @@
   --eq:cubic-bezier(0.22,1,0.36,1);
   --sw:236px;
 }
-html[data-theme="dark"]{
+html[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]){
+  color-scheme:dark;
   --bg:#0b1120;
   --surf:#111827;
   --surf2:#1e293b;
@@ -122,8 +138,12 @@ body{
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
   background:var(--bg);color:var(--tx);line-height:1.6;overflow:hidden
 }
-::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:99px}
+*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
+@supports not (scrollbar-color: auto){
+  *{scrollbar-width:auto}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:99px}
+}
 
 /* layout */
 .shell{display:flex;height:100vh;overflow:hidden}
@@ -406,6 +426,7 @@ body{
       <div class="nav-item"><i data-lucide="clipboard-list" width="16" height="16"></i>LKPD</div>
       <a href="/game-quiz.html" class="nav-item" style="text-decoration:none;background:linear-gradient(90deg,#fde68a,#fbcfe8);color:#7c2d12;font-weight:700"><i data-lucide="gamepad-2" width="16" height="16"></i>Game Quiz 🎮</a>
       <a href="/game-lightbot.html" class="nav-item" style="text-decoration:none;background:linear-gradient(90deg,#e0f2fe,#e0e7ff);color:#1e3a8a;font-weight:700"><i data-lucide="bot" width="16" height="16"></i>Lightbot Koding 🤖</a>
+      <a href="/game-tantangan-poin.html" class="nav-item" style="text-decoration:none;background:linear-gradient(90deg,#fef3c7,#fed7aa);color:#7c2d12;font-weight:700"><i data-lucide="target" width="16" height="16"></i>Tantangan Poin 🎯</a>
       <div class="nav-item" data-feature="skill"><i data-lucide="award" width="16" height="16"></i>Skill &amp; Kompetensi</div>
       <div class="nav-item" data-feature="progres_saya"><i data-lucide="trending-up" width="16" height="16"></i>Progres Saya 📈</div>
       <div class="nav-item" data-feature="leaderboard"><i data-lucide="trophy" width="16" height="16"></i>Leaderboard 🏆</div>
@@ -704,7 +725,7 @@ const MATERI = [
 
 const MP_KEY = 'murid_progres_materi_v1';
 const DEFAULT_PROG = { m1:[], m2:[], m3:[], m4:[], m5:[] };
-function loadProg(){ try{ return JSON.parse(localStorage.getItem(MP_KEY)) || DEFAULT_PROG; }catch{return DEFAULT_PROG;} }
+function loadProg(){ try{ return JSON.parse(localStorage.getItem(MP_KEY)) || structuredClone(DEFAULT_PROG); }catch{return structuredClone(DEFAULT_PROG);} }
 function saveProg(p){ localStorage.setItem(MP_KEY, JSON.stringify(p)); }
 let progress = loadProg();
 
@@ -792,7 +813,7 @@ document.addEventListener('click', (e)=>{
   }
   if(e.target.id==='mpReset'){
     if(confirm('Reset semua progres materi ke kondisi awal?')){
-      progress = JSON.parse(JSON.stringify(DEFAULT_PROG));
+      progress = structuredClone(DEFAULT_PROG);
       saveProg(progress); render();
     }
   }
@@ -1018,14 +1039,18 @@ render();
     // Theme & Colab badge
     (function initStudentExtras(){
       var tBtn=document.getElementById('mBtnTheme');
-      var apply=function(mode){
-        document.documentElement.setAttribute('data-theme', mode);
-        try{ localStorage.setItem('pb.theme', mode); }catch(e){}
-        if(tBtn) tBtn.textContent = mode==='dark' ? '☀️' : '🌙';
+      var csMeta=document.querySelector('meta[name="color-scheme"]');
+      var apply=function(mode, persist){
+        var next = mode==='dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        if(csMeta) csMeta.content = next;
+        if(persist!==false){ try{ localStorage.setItem('pb.theme', next); }catch(e){} }
+        if(tBtn){ tBtn.textContent = next==='dark' ? '☀️' : '🌙'; tBtn.setAttribute('aria-pressed', next==='dark' ? 'true' : 'false'); }
       };
       var saved='light'; try{ saved=localStorage.getItem('pb.theme')||'light'; }catch(e){}
-      apply(saved);
-      if(tBtn) tBtn.addEventListener('click', function(){ apply(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); });
+      apply(saved, false);
+      if(tBtn) tBtn.addEventListener('click', function(){ apply(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark', true); });
+      window.addEventListener('storage', function(ev){ if(ev.key==='pb.theme') apply(ev.newValue||'light', false); });
       var chip=document.getElementById('mColabChip');
       function paintChip(){
         if(!chip) return;

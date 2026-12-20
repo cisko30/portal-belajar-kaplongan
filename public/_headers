@@ -1,4 +1,10 @@
-# Cloudflare Pages / static host cache rules — memastikan pembaruan langsung aktif
+# Cloudflare Pages / static host security & cache rules
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 
@@ -12,6 +18,9 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tantangan-poin/*
   Cache-Control: public, max-age=0, must-revalidate
 
 /manifest.json
