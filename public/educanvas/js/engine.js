@@ -116,7 +116,7 @@
     var availH = Math.max(200, vp.clientHeight - padY);
     var s = Math.min(availW / 1280, availH / 720, 1.35);
     state.scale = s;
-    frame.style.transform = 'scale(' + s.toFixed(4) + ')';
+    frame.style.transform = 'translate(-50%, -50%) scale(' + s.toFixed(4) + ')';
   }
 
   function setMode(nextMode) {

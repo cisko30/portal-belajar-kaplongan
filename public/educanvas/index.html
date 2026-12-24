@@ -106,8 +106,8 @@
         <button type="button" class="ec-btn is-amber" id="ec-btn-teacher" title="Panel Panduan Guru (G)">
           <span>👩‍🏫 Guru (G)</span>
         </button>
-        <button type="button" class="ec-btn" id="ec-btn-editor" title="Impor atau Edit JSON Materi">
-          <span>{} JSON Materi</span>
+        <button type="button" class="ec-btn" id="ec-btn-editor" title="Edit Isi Materi, Tambah/Hapus Slide &amp; Sesuaikan Tingkatan">
+          <span>✏️ Edit Materi</span>
         </button>
         <button type="button" class="ec-btn is-coral" id="ec-btn-export" title="Export 1 File HTML Mandiri (Offline)">
           <span>⬇ Export HTML</span>
@@ -143,45 +143,239 @@
       <div class="ec-dlg-body" id="ec-teacher-body"></div>
     </dialog>
 
-    <!-- JSON Studio & Publish Modal -->
-    <dialog class="ec-dialog" id="ec-editor-dlg" closedby="any" aria-labelledby="ec-editor-title">
+    <!-- Visual Studio & JSON Publish Modal -->
+    <dialog class="ec-dialog is-wide" id="ec-editor-dlg" closedby="any" aria-labelledby="ec-editor-title">
       <div class="ec-dlg-head">
         <div>
-          <span class="ec-badge-pill ec-card-blue">JSON Studio Offline</span>
-          <h1 class="ec-dlg-title" id="ec-editor-title">Editor / Impor Materi JSON</h1>
+          <span class="ec-badge-pill ec-card-blue">Studio Editor Materi Offline</span>
+          <h1 class="ec-dlg-title" id="ec-editor-title">Edit Materi &amp; Atur Jumlah Slide</h1>
         </div>
         <form method="dialog">
-          <button type="submit" class="ec-btn ec-btn-sm" aria-label="Tutup editor JSON">✕</button>
+          <button type="submit" class="ec-btn ec-btn-sm" aria-label="Tutup editor materi">✕</button>
         </form>
       </div>
       <div class="ec-dlg-body">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <label for="ec-theme-select" style="font-weight:700;font-size:13.5px">Tema Mapel:</label>
-          <select id="ec-theme-select" style="min-height:38px;padding:0 12px;border:2px solid #1E293B;border-radius:10px;font-weight:700">
-            <option value="ocean-blue">Ocean Blue (#2563EB)</option>
-            <option value="royal-violet">Royal Violet (#7C3AED)</option>
-            <option value="emerald-tech">Emerald Tech (#0F766E)</option>
-            <option value="sunset-orange">Sunset Orange (#EA580C)</option>
-          </select>
-          <label class="ec-btn ec-btn-sm" style="cursor:pointer">
-            📂 Impor .json
-            <input type="file" id="ec-json-upload" accept=".json,application/json" style="display:none">
-          </label>
-          <button type="button" class="ec-btn ec-btn-sm" id="ec-json-download">⬇ Unduh .json</button>
-          <button type="button" class="ec-btn ec-btn-sm is-amber" id="ec-json-reset">↺ Contoh 10 Slide</button>
+        <div class="ec-tablist" role="tablist" aria-label="Mode Editor Materi">
+          <button type="button" class="ec-tab" id="ec-tab-visual" role="tab" aria-selected="true">✏️ Edit Materi &amp; Slide</button>
+          <button type="button" class="ec-tab" id="ec-tab-json" role="tab" aria-selected="false">{} Impor / Edit JSON</button>
         </div>
 
-        <label for="ec-json-input" style="font-weight:700;font-size:13px">Struktur JSON (LESSON_DATA):</label>
-        <textarea id="ec-json-input" spellcheck="false" style="width:100%;height:260px;padding:12px;border:2px solid #1E293B;border-radius:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45" autofocus></textarea>
-        <div id="ec-json-err" hidden style="padding:10px 12px;border-radius:12px;background:#FFF1F2;border:1.5px solid #F43F5E;color:#9F1239;font-size:13px;font-weight:700"></div>
+        <!-- Tab 1: Visual Editor & Level-Adaptive Slide Adjuster -->
+        <div id="ec-panel-visual" role="tabpanel" aria-labelledby="ec-tab-visual" style="display:grid;gap:14px">
+          <fieldset class="ec-fieldset">
+            <legend>1. Identitas, Tingkatan Materi &amp; Jumlah Slide</legend>
+            <div class="ec-form-grid-2">
+              <div class="ec-field">
+                <label for="ec-meta-title">Judul Utama Presentasi</label>
+                <input type="text" id="ec-meta-title" placeholder="Contoh: Algoritma &amp; Struktur Data" autofocus>
+              </div>
+              <div class="ec-field">
+                <label for="ec-meta-sub">Subjudul / Fokus Materi</label>
+                <input type="text" id="ec-meta-sub" placeholder="Penjelasan singkat konteks belajar">
+              </div>
+            </div>
 
-        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-          <button type="button" class="ec-btn is-primary" id="ec-json-apply">✅ Terapkan Materi</button>
+            <div class="ec-form-grid-3">
+              <div class="ec-field">
+                <label for="ec-meta-subject">Mata Pelajaran</label>
+                <input type="text" id="ec-meta-subject" placeholder="Informatika / KKA">
+              </div>
+              <div class="ec-field">
+                <label for="ec-meta-meeting">Pertemuan</label>
+                <input type="text" id="ec-meta-meeting" placeholder="Pertemuan 1">
+              </div>
+              <div class="ec-field">
+                <label for="ec-theme-select">Tema Warna</label>
+                <select id="ec-theme-select">
+                  <option value="ocean-blue">Ocean Blue (#2563EB)</option>
+                  <option value="royal-violet">Royal Violet (#7C3AED)</option>
+                  <option value="emerald-tech">Emerald Tech (#0F766E)</option>
+                  <option value="sunset-orange">Sunset Orange (#EA580C)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ec-form-grid-2" style="align-items:end">
+              <div class="ec-field">
+                <label for="ec-level-select">Tingkatan Materi / Kelas</label>
+                <select id="ec-level-select">
+                  <option value="VIII">SMP Kelas VIII / Fase D (Saran: 6 Slide)</option>
+                  <option value="X">SMA Kelas X / Fase E (Saran: 10 Slide)</option>
+                  <option value="XI">SMA Kelas XI / Fase F Lanjut (Saran: 12 Slide)</option>
+                  <option value="XII">SMA Kelas XII / Fase F Akhir (Saran: 15 Slide)</option>
+                </select>
+              </div>
+              <div class="ec-field">
+                <label for="ec-slide-count-input">Jumlah Slide (3 – 20 Slide)</label>
+                <div class="ec-preset-row">
+                  <input type="number" id="ec-slide-count-input" min="3" max="20" value="10" style="width:78px">
+                  <button type="button" class="ec-btn ec-btn-sm" data-preset-count="5">5</button>
+                  <button type="button" class="ec-btn ec-btn-sm" data-preset-count="8">8</button>
+                  <button type="button" class="ec-btn ec-btn-sm" data-preset-count="10">10</button>
+                  <button type="button" class="ec-btn ec-btn-sm" data-preset-count="12">12</button>
+                  <button type="button" class="ec-btn ec-btn-sm" data-preset-count="15">15</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ec-preset-row">
+              <button type="button" class="ec-btn ec-btn-sm is-primary" id="ec-apply-count-btn">📐 Sesuaikan Jumlah &amp; Tingkatan Slide</button>
+              <button type="button" class="ec-btn ec-btn-sm is-amber" id="ec-load-level-btn">📚 Muat Contoh Sesuai Tingkatan</button>
+              <span id="ec-level-hint" style="font-size:12px;color:var(--ink-soft);font-weight:600"></span>
+            </div>
+          </fieldset>
+
+          <div class="ec-studio-split">
+            <!-- Left: Slide Manager List -->
+            <div class="ec-slide-nav">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:13px">2. Daftar Slide (<span id="ec-nav-count">10</span>)</strong>
+              </div>
+              <div class="ec-slide-nav-list" id="ec-slide-nav-list"></div>
+              <div class="ec-field">
+                <label for="ec-add-slide-type">Tambah Slide Baru</label>
+                <div style="display:flex;gap:6px">
+                  <select id="ec-add-slide-type" style="min-height:38px;font-size:12.5px">
+                    <option value="concept">Konsep Inti (Kartu Poin)</option>
+                    <option value="hook">Pemantik (Tebak Kasus)</option>
+                    <option value="roadmap">Peta Belajar (Roadmap)</option>
+                    <option value="comparison">Kartu Bandingkan (Flip)</option>
+                    <option value="minilab">Mini-Lab Simulasi / Praktik</option>
+                    <option value="quiz">Kuis Cek Pemahaman</option>
+                    <option value="summary">Rangkuman &amp; Glosarium</option>
+                    <option value="reflection">Refleksi &amp; Tantangan</option>
+                    <option value="cover">Sampul Pembuka</option>
+                  </select>
+                  <button type="button" class="ec-btn ec-btn-sm is-mint" id="ec-add-slide-btn">+ Tambah</button>
+                </div>
+              </div>
+              <div class="ec-preset-row">
+                <button type="button" class="ec-btn ec-btn-sm" id="ec-dup-slide-btn" title="Duplikat slide">📋 Duplikat</button>
+                <button type="button" class="ec-btn ec-btn-sm" id="ec-up-slide-btn" title="Naikkan urutan">↑</button>
+                <button type="button" class="ec-btn ec-btn-sm" id="ec-down-slide-btn" title="Turunkan urutan">↓</button>
+                <button type="button" class="ec-btn ec-btn-sm is-coral" id="ec-del-slide-btn" title="Hapus slide ini">🗑 Hapus</button>
+              </div>
+            </div>
+
+            <!-- Right: Selected Slide Visual Editor -->
+            <div class="ec-slide-form" id="ec-slide-form">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:14.5px" id="ec-slide-form-heading">Edit Slide 1</strong>
+                <span class="ec-badge-pill" id="ec-sf-type-badge">cover</span>
+              </div>
+
+              <div class="ec-field">
+                <label for="ec-sf-title">Judul Slide</label>
+                <input type="text" id="ec-sf-title" placeholder="Judul slide">
+              </div>
+
+              <div class="ec-field">
+                <label for="ec-sf-lead">Subjudul / Kalimat Pengantar</label>
+                <input type="text" id="ec-sf-lead" placeholder="Penjelasan singkat di bawah judul">
+              </div>
+
+              <div class="ec-form-grid-3">
+                <div class="ec-field">
+                  <label for="ec-sf-phase">Fase</label>
+                  <input type="text" id="ec-sf-phase" placeholder="Konsep Inti">
+                </div>
+                <div class="ec-field">
+                  <label for="ec-sf-cue">Badge Aktivitas</label>
+                  <select id="ec-sf-cue">
+                    <option value="SIMAK">SIMAK</option>
+                    <option value="DISKUSI">DISKUSI</option>
+                    <option value="PRAKTIK">PRAKTIK</option>
+                    <option value="JAWAB">JAWAB</option>
+                  </select>
+                </div>
+                <div class="ec-field">
+                  <label for="ec-sf-dur">Durasi (menit)</label>
+                  <input type="number" id="ec-sf-dur" min="1" max="120" value="10">
+                </div>
+              </div>
+
+              <!-- Dynamic Per-Slide-Type Content Form -->
+              <div id="ec-sf-specific" style="display:grid;gap:10px"></div>
+
+              <details class="ec-acc-box">
+                <summary>📖 Edit Laci Bedah Buku (Opsional)</summary>
+                <div class="ec-acc-inner">
+                  <div class="ec-form-grid-2">
+                    <div class="ec-field">
+                      <label for="ec-sf-book-src">Sumber / Halaman Buku</label>
+                      <input type="text" id="ec-sf-book-src" placeholder="Mis. Bab 2, Hlm. 34">
+                    </div>
+                    <div class="ec-field">
+                      <label for="ec-sf-book-title">Judul Laci Bedah Buku</label>
+                      <input type="text" id="ec-sf-book-title" placeholder="Judul ringkasan referensi">
+                    </div>
+                  </div>
+                  <div class="ec-field">
+                    <label for="ec-sf-book-content">Isi Penjelasan Referensi</label>
+                    <textarea id="ec-sf-book-content" placeholder="Uraian mendalam buku teks / materi ajar..."></textarea>
+                  </div>
+                  <div class="ec-field">
+                    <label for="ec-sf-book-code">Contoh Kode / Rumus (Opsional)</label>
+                    <textarea id="ec-sf-book-code" style="font-family:var(--font-mono);font-size:12.5px" placeholder="Contoh kode program atau rumus"></textarea>
+                  </div>
+                </div>
+              </details>
+
+              <details class="ec-acc-box">
+                <summary>👩‍🏫 Edit Panel Panduan Guru (G)</summary>
+                <div class="ec-acc-inner">
+                  <div class="ec-field">
+                    <label for="ec-sf-tg-script">Skrip Arahan Mengajar</label>
+                    <textarea id="ec-sf-tg-script" placeholder="Catatan pengantar dan instruksi untuk guru..."></textarea>
+                  </div>
+                  <div class="ec-form-grid-2">
+                    <div class="ec-field">
+                      <label for="ec-sf-tg-misc">Potensi Miskonsepsi</label>
+                      <input type="text" id="ec-sf-tg-misc" placeholder="Kesalahan umum siswa...">
+                    </div>
+                    <div class="ec-field">
+                      <label for="ec-sf-tg-key">Kunci Jawaban</label>
+                      <input type="text" id="ec-sf-tg-key" placeholder="Opsional">
+                    </div>
+                  </div>
+                  <div class="ec-field">
+                    <label for="ec-sf-tg-trans">Kalimat Transisi ke Slide Berikutnya</label>
+                    <input type="text" id="ec-sf-tg-trans" placeholder="Pengantar menuju slide selanjutnya...">
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <span id="ec-visual-status" role="status" aria-live="polite" style="font-size:12.5px;font-weight:700;color:var(--theme-ink)">Perubahan otomatis tersimpan ke layar saat Anda klik Simpan.</span>
+            <button type="button" class="ec-btn is-primary" id="ec-visual-save">✅ Simpan &amp; Tampilkan Presentasi</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: JSON Raw / Import / Reset -->
+        <div id="ec-panel-json" role="tabpanel" aria-labelledby="ec-tab-json" hidden style="display:grid;gap:12px">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <label class="ec-btn ec-btn-sm" style="cursor:pointer">
+              📂 Impor .json
+              <input type="file" id="ec-json-upload" accept=".json,application/json" style="display:none">
+            </label>
+            <button type="button" class="ec-btn ec-btn-sm" id="ec-json-download">⬇ Unduh .json</button>
+            <button type="button" class="ec-btn ec-btn-sm is-amber" id="ec-json-reset">↺ Contoh 10 Slide</button>
+          </div>
+
+          <label for="ec-json-input" style="font-weight:700;font-size:13px">Struktur JSON (LESSON_DATA):</label>
+          <textarea id="ec-json-input" spellcheck="false" style="width:100%;height:260px;padding:12px;border:2px solid #1E293B;border-radius:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45"></textarea>
+          <div id="ec-json-err" hidden style="padding:10px 12px;border-radius:12px;background:#FFF1F2;border:1.5px solid #F43F5E;color:#9F1239;font-size:13px;font-weight:700"></div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+            <button type="button" class="ec-btn is-primary" id="ec-json-apply">✅ Terapkan JSON</button>
+          </div>
         </div>
 
         <div id="ec-portal-publish-box" hidden style="border-top:2px dashed #CBD5E1;padding-top:14px;display:grid;gap:10px">
           <strong style="font-size:15px">☁️ Terbitkan sebagai Materi Siswa (Portal Belajar)</strong>
-          <p style="margin:0;font-size:12.5px;color:#475569">Panel Panduan Guru &amp; Editor JSON otomatis dilepas saat diterbitkan agar aman untuk akun siswa.</p>
+          <p style="margin:0;font-size:12.5px;color:#475569">Panel Panduan Guru &amp; Editor otomatis dilepas saat diterbitkan agar aman untuk akun siswa.</p>
           <div style="display:grid;grid-template-columns:1fr 140px 170px;gap:8px">
             <input id="ec-pub-title" type="text" placeholder="Judul materi kelas" style="min-height:38px;padding:0 10px;border:2px solid #1E293B;border-radius:10px">
             <select id="ec-pub-kelas" aria-label="Target kelas" style="min-height:38px;padding:0 10px;border:2px solid #1E293B;border-radius:10px;font-weight:700">

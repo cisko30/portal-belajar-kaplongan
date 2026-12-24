@@ -129,16 +129,16 @@ body[data-mode="reader"] {
 /* Stage Viewport & 16:9 Scaled Container */
 .ec-viewport {
   position: relative;
-  display: grid;
-  place-items: center;
   overflow: hidden;
-  padding: 12px;
+  padding: 14px 18px;
   min-height: 0;
   min-width: 0;
 }
 
 .ec-stage-frame {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 1280px;
   height: 720px;
   background: var(--canvas-bg);
@@ -146,6 +146,7 @@ body[data-mode="reader"] {
   border-radius: 26px;
   box-shadow: var(--shadow-brutal-lg);
   transform-origin: center center;
+  transform: translate(-50%, -50%) scale(1);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -405,6 +406,10 @@ dialog.ec-drawer {
   flex-direction: column;
 }
 
+dialog.ec-dialog.is-wide {
+  max-width: min(1020px, calc(100vw - 24px));
+}
+
 dialog.ec-dialog[open],
 dialog.ec-drawer[open] {
   display: flex;
@@ -480,6 +485,217 @@ dialog.ec-drawer.is-teacher .ec-dlg-head {
   display: grid;
   gap: 16px;
   align-content: start;
+}
+
+/* Studio Editor Tabs, Fieldsets & 2-Column Slide Editor */
+.ec-tablist {
+  display: flex;
+  gap: 6px;
+  border-bottom: 2px solid var(--border-soft);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.ec-tab {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 10px 16px;
+  min-block-size: 42px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ec-tab:hover {
+  color: var(--ink);
+}
+
+.ec-tab[aria-selected="true"] {
+  color: var(--theme-ink);
+}
+
+.ec-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px -2px;
+  border-block-end: 3px solid var(--theme);
+}
+
+.ec-fieldset {
+  border: 2px solid var(--border-ink);
+  border-radius: 16px;
+  background: var(--surface-muted);
+  padding: 14px 16px;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ec-fieldset > legend {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--theme-ink);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--theme-soft);
+  border: 1.5px solid var(--border-ink);
+}
+
+.ec-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ec-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ec-field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.ec-field input,
+.ec-field select,
+.ec-field textarea {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 8px 11px;
+  min-height: 40px;
+  border: 2px solid var(--border-ink);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ec-field textarea {
+  min-height: 76px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.ec-studio-split {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ec-slide-nav {
+  background: var(--surface-muted);
+  border: 2px solid var(--border-ink);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.ec-slide-nav-list {
+  display: grid;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ec-slide-item {
+  text-align: left;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+
+.ec-slide-item.is-selected {
+  border-color: var(--theme);
+  background: var(--theme-soft);
+  box-shadow: 2px 2px 0 var(--border-ink);
+}
+
+.ec-slide-item-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--theme-ink);
+}
+
+.ec-slide-item-ttl {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ec-slide-form {
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.ec-acc-box {
+  border: 1.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--surface-muted);
+}
+
+.ec-acc-box > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ec-acc-inner {
+  margin-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+.ec-preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (max-width: 820px) {
+  .ec-studio-split,
+  .ec-form-grid-2,
+  .ec-form-grid-3 {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Reader Mode Layout */
