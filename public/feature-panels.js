@@ -412,9 +412,9 @@
       }
     ],
     pengumuman: [
-      { j: 'Selamat Datang di Portal Belajar Informatika & KKA SMA NU Kaplongan!', tgl: '2026-11-16', isi: 'Platform ini telah terhubung ke sinkronisasi Cloud. Siswa dan guru dapat mengakses materi pelajaran, mengumpulkan tugas secara digital, mengikuti kuis interaktif, dan memantau rekap nilai secara realtime.' },
+      { j: 'Selamat Datang di Portal Belajar Informatika & KKA PPDM (Pondok Pesantren Darul Ma\'arif)!', tgl: '2026-11-16', isi: 'Platform ini telah terhubung ke sinkronisasi Cloud. Siswa dan guru dapat mengakses materi pelajaran, mengumpulkan tugas secara digital, mengikuti kuis interaktif, dan memantau rekap nilai secara realtime.' },
       { j: 'Jadwal Penilaian Sumatif Akhir Semester (PSAS) Genap', tgl: '2026-11-15', isi: 'Penilaian Sumatif Akhir Semester mata pelajaran Informatika dan KKA akan dilaksanakan serentak mulai tanggal 10 Desember 2026. Mohon siswa menyelesaikan seluruh LKPD dan tugas tepat waktu.' },
-      { j: 'Workshop Koding & Robotik AI Setiap Hari Sabtu', tgl: '2026-11-14', isi: 'Ekstrakurikuler Komputer membuka kelas intensif pengembangan AI dan pembuatan game edukasi di Laboratorium Komputer SMA NU Kaplongan setiap hari Sabtu pukul 09.00 WIB.' }
+      { j: 'Workshop Koding & Robotik AI Setiap Hari Sabtu', tgl: '2026-11-14', isi: 'Ekstrakurikuler Komputer membuka kelas intensif pengembangan AI dan pembuatan game edukasi di Laboratorium Komputer PPDM (Pondok Pesantren Darul Ma\'arif) setiap hari Sabtu pukul 09.00 WIB.' }
     ]
   };
 
@@ -717,7 +717,7 @@
             <input class="fp-input" id="km" placeholder="Mapel" style="width:140px"/>
             <input class="fp-input" id="ks" type="number" min="1" placeholder="Jml siswa" style="width:110px"/>
             <button class="fp-btn sm" id="kAdd">+ Tambah Kelas</button>
-            ${list.length===0?'<button class="fp-btn sm ghost" id="kLoad12">📋 Muat 12 Kelas SMA NU</button>':''}
+            ${list.length===0?'<button class="fp-btn sm ghost" id="kLoad12">📋 Muat 12 Kelas PPDM</button>':''}
           </div>
           <span class="fp-badge info">${list.length} kelas</span>
         </div>
@@ -729,7 +729,7 @@
               <button class="fp-btn sm ghost" data-e="${i}">Edit</button>
               <button class="fp-btn sm danger" data-d="${i}">Hapus</button>
             </div>
-          </div></div>`).join('')||'<div class="fp-empty" style="grid-column:1/-1">Belum ada kelas terdaftar. Tambahkan kelas di atas atau klik "Muat 12 Kelas SMA NU".</div>'}</div>`;
+          </div></div>`).join('')||'<div class="fp-empty" style="grid-column:1/-1">Belum ada kelas terdaftar. Tambahkan kelas di atas atau klik "Muat 12 Kelas PPDM".</div>'}</div>`;
         const load12Btn=b.querySelector('#kLoad12');
         if(load12Btn) load12Btn.onclick=()=>{list=CLASS_CATALOG.map(c=>({n:c.n,s:0,m:c.mapel.join(' & '),avg:0}));save();draw();};
         b.querySelector('#kAdd').onclick=()=>{

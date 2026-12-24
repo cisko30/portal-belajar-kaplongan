@@ -1,4 +1,4 @@
-/* Tantangan Poin: logika permainan + integrasi Portal Belajar SMA NU Kaplongan */
+/* Tantangan Poin: logika permainan + integrasi Portal Belajar PPDM (Pondok Pesantren Darul Ma'arif) */
 (function () {
   "use strict";
 

@@ -1,4 +1,4 @@
-/* EduCanvas Host Bridge — Portal Belajar SMA NU Kaplongan (Khusus Guru & Admin) */
+/* EduCanvas Host Bridge — Portal Belajar PPDM (Pondok Pesantren Darul Ma'arif) (Khusus Guru & Admin) */
 (function (w, d) {
   'use strict';
 

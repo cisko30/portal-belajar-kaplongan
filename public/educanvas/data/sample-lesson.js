@@ -11,7 +11,7 @@
       meeting: 'Pertemuan 1',
       durationMinutes: 90,
       theme: 'ocean-blue',
-      author: 'Cisko Nurdiyanto, ST · SMA NU Kaplongan',
+      author: 'Cisko Nurdiyanto, ST · PPDM (Pondok Pesantren Darul Ma\'arif)',
       textbookRef: 'Informatika Kelas X Kurikulum Merdeka (BSKAP), Bab 2: Berpikir Komputasional'
     },
     slides: [

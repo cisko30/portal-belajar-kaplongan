@@ -1,5 +1,5 @@
 /**
- * Portal Belajar SMA NU Kaplongan — Firebase Cloud Firestore Database Client
+ * Portal Belajar PPDM (Pondok Pesantren Darul Ma'arif) — Firebase Cloud Firestore Database Client
  * Provides 24/7 cross-device real-time persistence on Firebase Spark (Free Tier):
  * - Firestore collections: portal_catalog, portal_accounts, portal_submissions,
  *   portal_attendance, portal_topics, portal_files (+ chunked subcollection),

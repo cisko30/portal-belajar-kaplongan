@@ -1,7 +1,7 @@
 {
-  "name": "Portal Belajar — SMA NU Kaplongan",
-  "short_name": "Portal Belajar",
-  "description": "Portal Pembelajaran Informatika & Koding Kecerdasan Artifisial SMA NU Kaplongan dengan 12 Arena Game Quiz & Google Colab SQLite Sync.",
+  "name": "Portal Belajar — PPDM (Pondok Pesantren Darul Ma'arif)",
+  "short_name": "Portal Belajar PPDM",
+  "description": "Portal Pembelajaran Informatika & Koding Kecerdasan Artifisial PPDM (Pondok Pesantren Darul Ma'arif) dengan 12 Arena Game Quiz & Google Colab SQLite Sync.",
   "start_url": "/portal-belajar.html",
   "scope": "/",
   "display": "standalone",

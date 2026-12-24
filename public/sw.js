@@ -1,5 +1,5 @@
-/* Service Worker — Portal Belajar SMA NU Kaplongan */
-const CACHE_NAME = 'pb-kaplongan-v24';
+/* Service Worker — Portal Belajar PPDM (Pondok Pesantren Darul Ma'arif) */
+const CACHE_NAME = 'pb-kaplongan-v25';
 const NETWORK_TIMEOUT_MS = 4000;
 const SHELL_ASSETS = [
   '/',
