@@ -1,5 +1,5 @@
 /* Service Worker — Portal Belajar SMA NU Kaplongan */
-const CACHE_NAME = 'pb-kaplongan-v23';
+const CACHE_NAME = 'pb-kaplongan-v24';
 const NETWORK_TIMEOUT_MS = 4000;
 const SHELL_ASSETS = [
   '/',
@@ -10,6 +10,19 @@ const SHELL_ASSETS = [
   '/game-quiz.html',
   '/game-lightbot.html',
   '/game-tantangan-poin.html',
+  '/educanvas/index.html',
+  '/educanvas/css/tokens.css',
+  '/educanvas/css/layout.css',
+  '/educanvas/css/components.css',
+  '/educanvas/css/print.css',
+  '/educanvas/data/sample-lesson.js',
+  '/educanvas/js/engine.js',
+  '/educanvas/js/renderers.js',
+  '/educanvas/js/interactive.js',
+  '/educanvas/js/annotation.js',
+  '/educanvas/js/editor-modal.js',
+  '/educanvas/js/exporter.js',
+  '/educanvas/js/host-bridge.js',
   '/tantangan-poin/css/style.css',
   '/tantangan-poin/js/app.js',
   '/tantangan-poin/js/data/kelas-8.js',

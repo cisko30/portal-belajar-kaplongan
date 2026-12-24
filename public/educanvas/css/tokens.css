@@ -1,0 +1,115 @@
+/* EduCanvas HTML — 60-30-10 Design Tokens & Themes (100% Offline) */
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', 'Courier New', monospace;
+
+  /* 60% Classroom Light Neutral Canvas */
+  --canvas-bg: #FFFDF7;
+  --surface: #FFFFFF;
+  --surface-muted: #F8FAFC;
+  --ink: #0F172A;
+  --ink-soft: #334155;
+  --ink-muted: #64748B;
+  --border-ink: #1E293B;
+  --border-soft: #CBD5E1;
+
+  /* 30% Subject Theme Accent (Default: ocean-blue) */
+  --theme: #2563EB;
+  --theme-dark: #1D4ED8;
+  --theme-soft: #DBEAFE;
+  --theme-ink: #1E3A8A;
+
+  /* 10% Fixed Pedagogical Semantic Accents */
+  --sem-blue: #2563EB;
+  --sem-blue-bg: #EFF6FF;
+  --sem-blue-ink: #1E3A8A;
+
+  --sem-mint: #10B981;
+  --sem-mint-bg: #ECFDF5;
+  --sem-mint-ink: #065F46;
+
+  --sem-amber: #F59E0B;
+  --sem-amber-bg: #FFFBEB;
+  --sem-amber-ink: #92400E;
+
+  --sem-coral: #F43F5E;
+  --sem-coral-bg: #FFF1F2;
+  --sem-coral-ink: #9F1239;
+
+  /* Bento & Soft Neo-Brutalism */
+  --radius-card: 22px;
+  --radius-sm: 14px;
+  --radius-pill: 999px;
+  --border-card: 2px solid var(--border-ink);
+  --shadow-brutal: 5px 5px 0 rgba(30, 41, 59, 0.14);
+  --shadow-brutal-lg: 8px 8px 0 rgba(30, 41, 59, 0.16);
+}
+
+[data-theme="ocean-blue"] {
+  --theme: #2563EB;
+  --theme-dark: #1D4ED8;
+  --theme-soft: #DBEAFE;
+  --theme-ink: #1E3A8A;
+}
+
+[data-theme="royal-violet"] {
+  --theme: #7C3AED;
+  --theme-dark: #6D28D9;
+  --theme-soft: #EDE9FE;
+  --theme-ink: #4C1D95;
+}
+
+[data-theme="emerald-tech"] {
+  --theme: #0F766E;
+  --theme-dark: #115E59;
+  --theme-soft: #CCFBF1;
+  --theme-ink: #134E4A;
+}
+
+[data-theme="sunset-orange"] {
+  --theme: #EA580C;
+  --theme-dark: #C2410C;
+  --theme-soft: #FFEDD5;
+  --theme-ink: #7C2D12;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--canvas-bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--theme);
+  outline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

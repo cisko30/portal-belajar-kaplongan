@@ -1,0 +1,479 @@
+/* EduCanvas HTML — Interactive Classroom Components & Slide Types */
+
+/* Cue Badge (Top-Right) */
+.ec-cue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--border-ink);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 3px 3px 0 var(--border-ink);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ec-cue-SIMAK { background: var(--sem-blue-bg); color: var(--sem-blue-ink); }
+.ec-cue-DISKUSI { background: var(--sem-amber-bg); color: var(--sem-amber-ink); }
+.ec-cue-JAWAB { background: var(--sem-coral-bg); color: var(--sem-coral-ink); }
+.ec-cue-PRAKTIK { background: var(--sem-mint-bg); color: var(--sem-mint-ink); }
+
+.ec-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-ink);
+  font-size: 12px;
+  font-weight: 800;
+  background: #fff;
+  width: fit-content;
+}
+
+.ec-card-h {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ec-card-p {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Progressive Reveal */
+.ec-reveal-item {
+  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+.ec-reveal-item.is-masked {
+  opacity: 0.14;
+  filter: blur(4px);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-reveal-item {
+    transition: none;
+  }
+}
+
+.ec-reveal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Spotlight Focus Dimming */
+.is-spotlight-mode .ec-bento-card {
+  cursor: pointer;
+}
+
+.is-spotlight-mode .ec-bento-card:not(.is-focused) {
+  opacity: 0.25;
+}
+
+.is-spotlight-mode .ec-bento-card.is-focused {
+  box-shadow: 0 0 0 4px var(--theme), var(--shadow-brutal-lg);
+  transform: scale(1.01);
+}
+
+/* Cover Slide */
+.ec-cover-hero {
+  background: linear-gradient(135deg, var(--theme-soft) 0%, #FFFFFF 65%);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 26px;
+  box-shadow: var(--shadow-brutal-lg);
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: 24px;
+  align-items: center;
+  flex: 1;
+}
+
+.ec-cover-title {
+  margin: 10px 0 12px;
+  font-size: 50px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.ec-mission-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ec-mission-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Roadmap Slide */
+.ec-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  flex: 1;
+  align-items: stretch;
+}
+
+.ec-step-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--theme);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border-ink);
+}
+
+/* Hook Slide */
+.ec-hook-reveal {
+  border: 2.5px dashed var(--border-ink);
+  border-radius: 20px;
+  padding: 18px 22px;
+  background: var(--sem-mint-bg);
+}
+
+/* Comparison Flip Cards */
+.ec-flip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  flex: 1;
+}
+
+.ec-flip-btn {
+  appearance: none;
+  text-align: left;
+  width: 100%;
+  min-height: 220px;
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 22px;
+  box-shadow: var(--shadow-brutal);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.16s, background-color 0.16s;
+}
+
+.ec-flip-btn:hover {
+  transform: translateY(-2px);
+}
+
+.ec-flip-btn.is-flipped {
+  background: var(--sem-blue-bg);
+  border-color: var(--theme);
+}
+
+/* Mini-Lab Interactive Widgets */
+.ec-lab-box {
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 22px;
+  box-shadow: var(--shadow-brutal);
+  padding: 20px 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.ec-lab-items {
+  display: grid;
+  gap: 10px;
+}
+
+.ec-sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--border-ink);
+  border-radius: 16px;
+  background: var(--surface-muted);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ec-classify-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.ec-bucket {
+  border: 2px dashed var(--border-ink);
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: var(--surface-muted);
+  min-height: 150px;
+}
+
+.ec-sim-slots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px;
+  min-height: 92px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+  border: 2px solid var(--border-ink);
+}
+
+.ec-sim-node {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--theme);
+  color: #fff;
+  border: 2px solid var(--border-ink);
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: 2px 2px 0 var(--border-ink);
+}
+
+/* Tiered Quiz */
+.ec-quiz-wrap {
+  display: grid;
+  grid-template-columns: 1.4fr 0.85fr;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}
+
+.ec-quiz-opts {
+  display: grid;
+  gap: 10px;
+}
+
+.ec-quiz-opt {
+  text-align: left;
+  width: 100%;
+  min-block-size: 50px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--border-ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 0.14s, transform 0.1s;
+}
+
+.ec-quiz-opt:hover:not(:disabled) {
+  background: var(--theme-soft);
+}
+
+.ec-quiz-opt.is-correct {
+  background: var(--sem-mint-bg);
+  border-color: var(--sem-mint);
+  color: var(--sem-mint-ink);
+}
+
+.ec-quiz-opt.is-wrong {
+  background: var(--sem-coral-bg);
+  border-color: var(--sem-coral);
+  color: var(--sem-coral-ink);
+}
+
+/* Summary Glossary & Reflection */
+.ec-glossary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ec-tier-btn {
+  text-align: left;
+  border: 2px solid var(--border-ink);
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--surface);
+  cursor: pointer;
+  font-family: inherit;
+  display: grid;
+  gap: 6px;
+}
+
+.ec-tier-btn.is-picked {
+  box-shadow: 0 0 0 3px var(--theme), var(--shadow-brutal);
+}
+
+/* Textbook Table & Code inside Laci Bedah Buku & Reader */
+.ec-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0F172A;
+  color: #E2E8F0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.ec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ec-table th,
+.ec-table td {
+  border: 1.5px solid var(--border-soft);
+  padding: 9px 11px;
+  text-align: left;
+}
+
+.ec-table th {
+  background: var(--theme-soft);
+  color: var(--theme-ink);
+  font-weight: 800;
+}
+
+/* Floating Timer & Annotation Palettes */
+.ec-float-pop {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow-brutal-lg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ec-timer-clock {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 82px;
+  text-align: center;
+}
+
+.ec-timer-clock.is-done {
+  color: var(--sem-coral);
+}
+
+.ec-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--border-ink);
+  cursor: pointer;
+}
+
+.ec-swatch.is-on {
+  outline: 3px solid var(--theme);
+  outline-offset: 2px;
+}
+
+.ec-toast {
+  position: fixed;
+  top: 64px;
+  right: 18px;
+  z-index: 80;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-brutal);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.ec-svg-box {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: var(--surface-muted);
+  border: 2px solid var(--border-ink);
+  border-radius: 18px;
+}
+
+/* Lock Gate when accessed as student on Portal Belajar */
+.ec-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  color: #F8FAFC;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.ec-gate-card {
+  max-width: 480px;
+  width: 100%;
+  background: #1E293B;
+  border: 2px solid #38BDF8;
+  border-radius: 22px;
+  padding: 32px 26px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.ec-reader-drawer-expand {
+  border-top: 2px dashed var(--border-soft);
+  padding-top: 14px;
+  margin-top: 6px;
+  display: grid;
+  gap: 10px;
+}
+
+.ec-reader-card {
+  background: var(--surface-muted);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px;
+}

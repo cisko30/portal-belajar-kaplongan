@@ -2290,7 +2290,7 @@
     }
     function requirePortalAccess(targetUrl, label, preferredRole) {
       const auth = getPortalAuth();
-      const teacherOnly = String(targetUrl || '').includes('dashboard-guru') || String(targetUrl || '').includes('kelola=1');
+      const teacherOnly = String(targetUrl || '').includes('dashboard-guru') || String(targetUrl || '').includes('kelola=1') || String(targetUrl || '').includes('educanvas');
       if (auth.loggedIn) {
         if (teacherOnly && !auth.isStaff) {
           openLogin({
@@ -2326,7 +2326,7 @@
     }
     function afterLoginUrl(role, fallbackUrl) {
       if (pendingPortalUrl) {
-        const teacherOnly = pendingPortalUrl.includes('dashboard-guru') || pendingPortalUrl.includes('kelola=1');
+        const teacherOnly = pendingPortalUrl.includes('dashboard-guru') || pendingPortalUrl.includes('kelola=1') || pendingPortalUrl.includes('educanvas');
         if (!teacherOnly || role === 'guru' || role === 'admin') return pendingPortalUrl;
       }
       return fallbackUrl;
@@ -2991,7 +2991,7 @@
         const sp = new URLSearchParams(location.search);
         if (sp.get('login') === '1' && !getPortalAuth().loggedIn) {
           const next = sp.get('next') || '';
-          const role = (next.includes('dashboard-guru') || next.includes('kelola=1')) ? 'guru' : 'siswa';
+          const role = (next.includes('dashboard-guru') || next.includes('kelola=1') || next.includes('educanvas')) ? 'guru' : 'siswa';
           openLogin({
             role,
             next,

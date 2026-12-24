@@ -1,0 +1,58 @@
+/* EduCanvas HTML — Print & PDF Stylesheet (Laci Bedah Buku expanded, Panel Guru hidden) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  body,
+  body[data-mode="present"],
+  body[data-mode="reader"] {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #FFFFFF !important;
+  }
+
+  .ec-topbar,
+  .ec-toolbar-wrap,
+  .ec-float-pop,
+  .ec-toast,
+  .ec-stage-frame,
+  .ec-annot-canvas,
+  .ec-no-print,
+  dialog.ec-drawer.is-teacher,
+  dialog {
+    display: none !important;
+  }
+
+  .ec-viewport {
+    display: block !important;
+    overflow: visible !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ec-reader-list {
+    display: grid !important;
+    gap: 18px !important;
+  }
+
+  .ec-reader-slide {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+    border: 1.5px solid #334155 !important;
+    margin-bottom: 12px;
+  }
+
+  .ec-reader-drawer-expand {
+    display: grid !important;
+  }
+}

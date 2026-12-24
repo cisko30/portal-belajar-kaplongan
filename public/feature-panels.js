@@ -1057,6 +1057,7 @@
             <input class="fp-input" id="ml" placeholder="Link materi (opsional, mis. https://drive.google.com/...)" style="flex:1;min-width:220px"/>
             ${upOk?`<input type="file" id="mf" class="fp-input" style="width:220px" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.html,.htm,.jpg,.jpeg,.png,.webp,.gif,.mp4,.zip"/>`:''}
             <button class="fp-btn sm" id="mAdd">+ Tambah</button>
+            <a class="fp-btn sm ghost" href="/educanvas/index.html" style="text-decoration:none" title="Buka Studio Presentasi EduCanvas HTML">🎨 EduCanvas HTML</a>
           </div>
           <div class="fp-row" style="justify-content:space-between">
             ${storeNote}
