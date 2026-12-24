@@ -5,7 +5,8 @@
   function rd(k) {
     try {
       var v = w.localStorage ? w.localStorage.getItem(k) : null;
-      return v ? JSON.parse(v) : v;
+      if (!v) return v;
+      try { return JSON.parse(v); } catch (_) { return v; }
     } catch (_) {
       return null;
     }
@@ -15,8 +16,9 @@
     var raw = rd('userRole');
     var role = String(raw || '').replace(/^"|"$/g, '').trim().toLowerCase();
     var hasPass = !!(w.localStorage && w.localStorage.getItem('pb.guru.passphrase'));
+    var hasToken = !!(w.localStorage && w.localStorage.getItem('pb.session.token'));
     var hasStudentNis = !!(w.localStorage && w.localStorage.getItem('pb.murid.nis'));
-    return (role === 'guru' || role === 'admin') && hasPass && !hasStudentNis;
+    return (role === 'guru' || role === 'admin') && (hasPass || hasToken) && !hasStudentNis;
   }
 
   function renderAccessGate() {
@@ -39,7 +41,8 @@
         '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
           (isStudent
             ? '<a class="ec-btn is-primary" href="/dashboard-murid.html">← Kembali ke Dashboard Murid</a>'
-            : '<a class="ec-btn is-primary" href="/portal-belajar.html?login=1&role=guru&next=' + nextUrl + '">Masuk sebagai Guru / Admin &rarr;</a>') +
+            : '<a class="ec-btn is-primary" href="/portal-belajar.html?login=1&role=guru&next=' + nextUrl + '">Masuk Guru &rarr;</a>' +
+              '<a class="ec-btn is-amber" href="/portal-belajar.html?login=1&role=admin&next=' + nextUrl + '">🔑 Masuk Admin &rarr;</a>') +
           '<a class="ec-btn" href="/portal-belajar.html">🏠 Home Portal</a>' +
         '</div>' +
       '</div>';

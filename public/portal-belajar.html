@@ -2989,9 +2989,12 @@
     (function checkLoginQuery() {
       try {
         const sp = new URLSearchParams(location.search);
-        if (sp.get('login') === '1' && !getPortalAuth().loggedIn) {
-          const next = sp.get('next') || '';
-          const role = (next.includes('dashboard-guru') || next.includes('kelola=1') || next.includes('educanvas')) ? 'guru' : 'siswa';
+        const next = sp.get('next') || '';
+        const teacherOnly = next.includes('dashboard-guru') || next.includes('kelola=1') || next.includes('educanvas');
+        const auth = getPortalAuth();
+        if (sp.get('login') === '1' && (!auth.loggedIn || (teacherOnly && !auth.isStaff))) {
+          const reqRole = String(sp.get('role') || '').trim().toLowerCase();
+          const role = (reqRole === 'admin' || reqRole === 'guru') ? reqRole : (teacherOnly ? 'guru' : 'siswa');
           openLogin({
             role,
             next,
